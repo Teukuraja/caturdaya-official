@@ -1,0 +1,239 @@
+{
+  "general": {
+    "companyName": "PT Caturdaya Gema Industri",
+    "tagline": "Integrated Technical Industrial Supplies",
+    "logo": "media/caturdaya-logo.png",
+    "footerNote": "Refractory demolition, installation and industrial product trading for cement, lime, and pulp and paper plants across Indonesia since 1997.",
+    "navAbout": "About",
+    "navServices": "Services",
+    "navProjects": "Projects",
+    "navPartners": "Partners",
+    "navContact": "Contact",
+    "headerButton": "Get in Touch",
+    "exploreLabel": "Explore",
+    "sectorLabel": "Explore sector",
+    "learnMoreLabel": "Learn More",
+    "detailLabel": "More detail",
+    "footerCompanyLabel": "Company",
+    "footerResourcesLabel": "Resources",
+    "rightsNote": "All rights reserved.",
+    "navHome": "Home",
+    "searchLabel": "Search",
+    "searchPlaceholder": "Search pages, topics, services...",
+    "searchPagesLabel": "All pages",
+    "searchResultsLabel": "Results",
+    "searchEmptyText": "Nothing found. Try another keyword.",
+    "searchCloseHint": "Close",
+    "searchNavigateHint": "Navigate",
+    "searchOpenHint": "Open",
+    "searchHomeText": "Refractory services and industrial product trading for Indonesia's process industries.",
+    "searchAboutText": "Our company profile, vision, mission and what sets us apart since 1997.",
+    "searchServicesText": "Refractory demolition and installation, and industrial product general trading.",
+    "searchProjectsText": "Our experience across the cement, pulp and paper, and lime industries.",
+    "searchPartnersText": "The principals we represent: Polychem, Longwear, Lechler and Xoptix.",
+    "searchContactText": "Send an enquiry, or find our head office, workshop and warehouse."
+  },
+  "home": {
+    "heroEyebrow": "Refractory Specialists Since 1997",
+    "heroTitle": "Built to hold the heat.",
+    "heroText": "Refractory demolition and installation services, and industrial product trading, for cement, lime, and pulp and paper plants across Indonesia.",
+    "heroImage": "media/hero.jpg",
+    "primaryButton": "What We Offer",
+    "secondaryButton": "Get in Touch",
+    "stats": [
+      { "value": "25+", "label": "Years of Service" },
+      { "value": "250+", "label": "Successful Projects" },
+      { "value": "50+", "label": "Satisfied Clients" },
+      { "value": "3", "label": "Core Industries" }
+    ],
+    "offerEyebrow": "What We Offer",
+    "offerTitle": "Two disciplines, one accountable team",
+    "offerText": "From kiln shutdown to start-up, and from principal to plant: services and products tailored to our customers' refractory needs.",
+    "industriesEyebrow": "Our Projects",
+    "industriesTitle": "Proven where the process runs hottest",
+    "industriesText": "We specialize in the demolition and installation of refractory materials, serving industries such as Cement, Pulp and Paper, and Lime with years of experience and hundreds of projects.",
+    "deliverEyebrow": "How We Deliver",
+    "deliverTitle": "Quality that ensures long-lasting products and installations.",
+    "deliverText": "From maintenance shutdowns to new kilns, demolition and installation stay in expert hands, delivered on time with the highest standards of safety and efficiency.",
+    "deliverImage": "media/work-2.jpg",
+    "pillarsButton": "More About Caturdaya",
+    "directionEyebrow": "Vision & Mission",
+    "directionTitle": "Where we are heading, and how we get there",
+    "partnersEyebrow": "Our Principals",
+    "partnersTitle": "Global partnership, local expertise",
+    "partnersText": "By partnering with renowned domestic and international principals, we bring the best global products to local industries.",
+    "partnersButton": "All principals",
+    "referenceEyebrow": "Our Experience",
+    "referenceTitle": "Reference List of Refractory Installation",
+    "referenceText": "See the plants, kilns and scopes of work we have delivered. Download our full list of experience.",
+    "referenceButton": "Download the List",
+    "referenceFile": "media/list-of-experience.pdf",
+    "ctaTitle": "Planning a shutdown or a new kiln?",
+    "ctaText": "Tell us about your scope of work. Customer satisfaction is our top priority, and we believe quality ensures long-lasting products and installations.",
+    "ctaButton": "Contact Us"
+  },
+  "about": {
+    "eyebrow": "About Us",
+    "title": "A refractory partner since 1997",
+    "image": "media/about.jpg",
+    "paragraphs": [
+      "PT Caturdaya Gema Industri, founded in 1997 and located in Jakarta, specializes in the refractory industry. We provide a range of products tailored to our customers' refractory needs, along with services that include demolition and installation for both maintenance and new kilns.",
+      "Our extensive experience spans various industries, with a primary focus on cement, lime, and pulp and paper. We are dedicated to prioritizing quality and delivering solutions that meet our customers' expectations. As our motto emphasizes, customer satisfaction is our top priority, and we believe that quality ensures long-lasting products and installations."
+    ],
+    "visionTitle": "Our Vision",
+    "visionText": "Caturdaya's vision is to become the premier choice for customers seeking refractory services in Indonesia, renowned for delivering both superior quality and competitively priced products and services.",
+    "missionTitle": "Our Mission",
+    "missionText": "Consistently provide exceptional service and high-quality products, ensuring timely delivery and installation excellence. We are dedicated to achieve customer satisfaction with a strong focus on results and quality performance.",
+    "whyEyebrow": "Why Us",
+    "whyTitle": "Track record. Focus. Reach.",
+    "whyItems": [
+      {
+        "label": "Experience",
+        "image": "media/work-1.jpg",
+        "title": "Proven Track Record",
+        "text": "With more than 25 years of experience in the refractory services and material trading, we have completed numerous successful projects and deliveries, consistently delivering on time with the highest standards of safety and efficiency."
+      },
+      {
+        "label": "Industry Focus",
+        "image": "media/industry-cement.jpg",
+        "title": "Industry-Specific Solution",
+        "text": "Our extensive experience across various industries, including Cement, Pulp and Paper, and Lime, means we understand the unique challenges of each sector and can provide customized solutions."
+      },
+      {
+        "label": "Partnership",
+        "image": "media/service-trading.jpg",
+        "title": "Global Partnership, Local Expertise",
+        "text": "By partnering with renowned international principals, we bring the best global products to local industries, backed by our in-depth knowledge and local expertise."
+      }
+    ]
+  },
+  "services": {
+    "eyebrow": "What We Offer",
+    "title": "Services and products for demanding plants",
+    "intro": "Caturdaya is always committed to prioritizing quality and delivering solutions that meet our customers' expectations.",
+    "items": [
+      {
+        "title": "Refractory Demolition and Installation Services",
+        "summary": "Demolition and installation for maintenance shutdowns and new kilns.",
+        "text": "Caturdaya confirms its ability to successfully execute all tasks and Scope of Work related to refractory demolition and installation, having previously achieved success with many projects. We guarantee that the maintenance work will be in expert hands when Caturdaya takes charge.",
+        "image": "media/hero.jpg"
+      },
+      {
+        "title": "Industrial Product General Trading",
+        "summary": "High-quality industrial products from renowned domestic and international principals.",
+        "text": "Caturdaya is always committed to prioritizing quality and delivering solutions that meet our customers' expectations. As our motto emphasizes, customer satisfaction is our top priority, and we believe that a top quality product ensures long-lasting benefit for the customer.",
+        "image": "media/service-trading.jpg"
+      }
+    ],
+    "gallery": [
+      { "image": "media/work-1.jpg", "caption": "Site team briefing" },
+      { "image": "media/work-2.jpg", "caption": "Lining measurement inside the kiln" }
+    ]
+  },
+  "industries": {
+    "eyebrow": "Our Projects",
+    "title": "Hundreds of projects across three industries",
+    "intro": "We specialize in the demolition and installation of refractory materials, serving industries such as Cement, Pulp and Paper, and Lime with years of experience and hundreds of projects. We believe our expertise will deliver reliable and efficient solutions tailored to your needs.",
+    "items": [
+      {
+        "title": "Cement Industries",
+        "text": "Rotary kilns, preheaters, coolers and kiln hoods.",
+        "image": "media/industry-cement.jpg"
+      },
+      {
+        "title": "Pulp and Paper Industries",
+        "text": "Lime kilns and recovery units.",
+        "image": "media/industry-pulp.jpg"
+      },
+      {
+        "title": "Lime Industries",
+        "text": "Lime kiln refractory demolition and installation.",
+        "image": "media/industry-lime.jpg"
+      }
+    ]
+  },
+  "partners": {
+    "eyebrow": "Industrial Product General Trading",
+    "title": "Principals we represent",
+    "intro": "We have established ourselves as an experienced supplier of industrial products, committed to delivering exceptional satisfaction and benefits to our customers. By partnering with renowned domestic and international principals, we ensure the provision of high-quality products that meet the most demanding industry standards and are tailored to your specific needs.",
+    "items": [
+      {
+        "name": "PT Polychem Indonesia",
+        "product": "Cement grinding aids",
+        "logo": "media/partner-polychem.png",
+        "text": "PT Polychem Indonesia is a trusted leader in the chemical industry, renowned for its commitment to quality, innovation, and sustainability. With extensive experience and a focus on operational excellence, Polychem delivers high quality cement grinding aids that enhance performance and productivity, backed by a team of skilled professionals dedicated to providing the best solutions for your needs.",
+        "url": "https://polychemindo.com/"
+      },
+      {
+        "name": "Longwear Ltd.",
+        "product": "Wear resistant parts and grinding media",
+        "logo": "media/partner-longwear.png",
+        "text": "Longwear Ltd. is a trusted global leader in the production of high-performance wear resistant parts and grinding media, with decades of expertise in delivering durable, high-quality solutions for the most demanding industries. Their commitment to innovation and reliability ensures that every product meets the highest standards, providing optimal performance and long-term value.",
+        "url": "https://longwear.co.uk/"
+      },
+      {
+        "name": "Lechler",
+        "product": "Spray nozzle technology",
+        "logo": "media/partner-lechler.png",
+        "text": "Lechler is a renowned global leader in spray nozzle technology, offering cutting-edge solutions backed by years of expertise. Known for its high-quality products and innovation, Lechler delivers precision and efficiency in various industries. By partnering with Lechler, we provide our customers with advanced, reliable solutions that enhance operational performance and sustainability.",
+        "url": "https://www.lechler.com/de-en"
+      },
+      {
+        "name": "Xoptix",
+        "product": "In-process particle sizing",
+        "logo": "media/partner-xoptix.png",
+        "text": "Xoptix is a leading innovator in in-process particle sizing technology. Using laser diffraction technology, their products provide continuous monitoring and control of particle size distributions in various applications, including cement. Their solutions help improve product quality while saving time and reducing costs, minimize downtime and ensure continuous operation in challenging industrial environments.",
+        "url": "https://www.xoptix.co.uk/"
+      }
+    ]
+  },
+  "contact": {
+    "eyebrow": "Contact Us",
+    "title": "Let's talk about your next project",
+    "intro": "Reach our head office in Jakarta for refractory services and industrial product enquiries.",
+    "email": "info@caturdaya.co.id",
+    "phone": "021-8379-4528",
+    "emailLabel": "Email",
+    "phoneLabel": "Phone",
+    "mapButton": "Open in Maps",
+    "channelsLabel": "Direct Channels",
+    "locationsEyebrow": "Locations",
+    "locationsTitle": "Where to Find Us",
+    "locations": [
+      {
+        "area": "Tebet, Jakarta Selatan",
+        "name": "Head Office",
+        "address": "Jl. Tebet Mas Indah IV Blok F No.31, RT.13/RW.2, Kuningan, Tebet Bar., Kec. Tebet, Kota Jakarta Selatan, Daerah Khusus Ibukota Jakarta 12810",
+        "mapUrl": "https://maps.app.goo.gl/bkNRvQLQJaibj2kr9"
+      },
+      {
+        "area": "Gunung Putri, Bogor",
+        "name": "Workshop",
+        "address": "Komplek Ruko Putri Indah Blok C/05 RT.001/RW.009, Tlajung Udik, Gunung Putri, Bogor, Jawa Barat, 16961",
+        "mapUrl": "https://www.google.com/maps/search/?api=1&query=Komplek+Ruko+Putri+Indah+Blok+C%2F05+Tlajung+Udik+Gunung+Putri+Bogor+16961"
+      },
+      {
+        "area": "Karanggan, Bogor",
+        "name": "Warehouse",
+        "address": "Jl. Raya Karanggan No.93, Karanggan, Kec. Gn. Putri, Kabupaten Bogor, Jawa Barat 16960",
+        "mapUrl": "https://www.google.com/maps/search/?api=1&query=Jl.+Raya+Karanggan+No.93+Karanggan+Gunung+Putri+Kabupaten+Bogor+16960"
+      }
+    ],
+    "topics": [
+      { "label": "General", "title": "General Enquiry" },
+      { "label": "Refractory Services", "title": "Refractory Services Enquiry" },
+      { "label": "Product Trading", "title": "Product Trading Enquiry" }
+    ],
+    "nameLabel": "Full Name",
+    "emailFieldLabel": "Email Address",
+    "companyLabel": "Company / Organization",
+    "subjectLabel": "Subject",
+    "messageLabel": "Message",
+    "sendButton": "Send Message",
+    "sendingLabel": "Sending…",
+    "successTitle": "Message sent",
+    "successText": "Thank you. Your message has reached our team.",
+    "againButton": "Send another message",
+    "errorText": "Your message could not be sent. Please try again or email us directly."
+  }
+}

@@ -1,0 +1,212 @@
+import type { GlobalConfig, TextFieldSingleValidation } from 'payload'
+
+import { globalAccess, globalHooks, mediaField, textareaField, textField } from './shared'
+
+const HEX_COLOR_RE = /^#[0-9A-Fa-f]{6}$/
+
+const validateHexColor: TextFieldSingleValidation = (value, { siblingData }) => {
+  const isCustom = (siblingData as { themePreset?: unknown } | undefined)?.themePreset === 'custom'
+  if (!value) {
+    return isCustom ? 'Format warna wajib Hex 6 digit, contoh: #EA580C' : true
+  }
+  return HEX_COLOR_RE.test(value.trim()) ? true : 'Format warna harus Hex 6 digit, contoh: #EA580C'
+}
+
+export const General: GlobalConfig = {
+  slug: 'general',
+  label: 'Umum',
+  admin: {
+    group: 'Konten',
+  },
+  access: globalAccess,
+  hooks: globalHooks,
+  fields: [
+    {
+      type: 'tabs',
+      tabs: [
+        {
+          label: 'Identitas & Kaki Halaman',
+          fields: [
+            textField('companyName', 'Nama perusahaan'),
+            textField('tagline', 'Slogan'),
+            mediaField('logo', 'Logo'),
+            {
+              name: 'favicon',
+              label: 'Favicon / Ikon Tab Browser',
+              type: 'upload',
+              relationTo: 'media',
+              required: false,
+            },
+            {
+              name: 'showLogoText',
+              label: 'Tampilkan teks di samping logo',
+              type: 'checkbox',
+              defaultValue: false,
+            },
+            {
+              name: 'brandTitle',
+              label: 'Nama perusahaan di samping logo',
+              type: 'text',
+              defaultValue: 'PT Caturdaya Gema Industri',
+              maxLength: 5000,
+            },
+            {
+              name: 'brandSubtitle',
+              label: 'Tagline di samping logo',
+              type: 'text',
+              defaultValue: 'Integrated Technical Industrial Supplies',
+              maxLength: 5000,
+            },
+            {
+              name: 'headerLogoHeight',
+              label: 'Ukuran tinggi logo Header (px)',
+              type: 'number',
+              min: 20,
+              max: 80,
+              defaultValue: 40,
+            },
+            {
+              name: 'footerLogoHeight',
+              label: 'Ukuran tinggi logo Footer (px)',
+              type: 'number',
+              min: 20,
+              max: 80,
+              defaultValue: 40,
+            },
+            {
+              name: 'brandTitleSize',
+              label: 'Ukuran teks nama perusahaan (px)',
+              type: 'number',
+              min: 12,
+              max: 28,
+              defaultValue: 16,
+            },
+            {
+              name: 'brandSubtitleSize',
+              label: 'Ukuran teks tagline (px)',
+              type: 'number',
+              min: 9,
+              max: 16,
+              defaultValue: 11,
+            },
+            textareaField('footerNote', 'Teks kaki halaman'),
+            textField('footerCompanyLabel', 'Judul kolom perusahaan (bawah)'),
+            textField('footerResourcesLabel', 'Judul kolom tautan (bawah)'),
+            textField('rightsNote', 'Catatan hak cipta'),
+          ],
+        },
+        {
+          label: 'Navigasi & Tautan',
+          fields: [
+            textField('navHome', 'Nama halaman utama di pencarian'),
+            textField('navAbout', 'Menu: About'),
+            textField('navServices', 'Menu: Services'),
+            {
+              name: 'navProducts',
+              label: 'Menu: Products',
+              type: 'text',
+              required: false,
+              defaultValue: 'Products',
+              maxLength: 5000,
+            },
+            textField('navProjects', 'Menu: Projects'),
+            textField('navPartners', 'Menu: Partners'),
+            textField('navContact', 'Menu: Contact'),
+            textField('headerButton', 'Tombol di menu atas'),
+            textField('exploreLabel', 'Tautan kartu layanan'),
+            textField('sectorLabel', 'Tautan kartu industri'),
+            textField('learnMoreLabel', 'Tautan selengkapnya'),
+            textField('detailLabel', 'Tautan detail mitra'),
+          ],
+        },
+        {
+          label: 'Pencarian',
+          fields: [
+            textField('searchLabel', 'Nama tombol cari'),
+            textField('searchPlaceholder', 'Tulisan di kotak pencarian'),
+            textField('searchPagesLabel', 'Judul daftar semua halaman'),
+            textField('searchResultsLabel', 'Judul hasil pencarian'),
+            textField('searchEmptyText', 'Teks jika tidak ada hasil'),
+            textField('searchCloseHint', 'Petunjuk tutup'),
+            textField('searchNavigateHint', 'Petunjuk pindah'),
+            textField('searchOpenHint', 'Petunjuk buka'),
+            textareaField('searchHomeText', 'Keterangan halaman utama di pencarian'),
+            textareaField('searchAboutText', 'Keterangan halaman About di pencarian'),
+            textareaField('searchServicesText', 'Keterangan halaman Services di pencarian'),
+            textareaField('searchProjectsText', 'Keterangan halaman Projects di pencarian'),
+            textareaField('searchPartnersText', 'Keterangan halaman Partners di pencarian'),
+            textareaField('searchContactText', 'Keterangan halaman Contact di pencarian'),
+          ],
+        },
+        {
+          label: 'Tema & Warna',
+          fields: [
+            {
+              name: 'themePreset',
+              label: 'Preset Warna Tema',
+              type: 'select',
+              defaultValue: 'bara',
+              options: [
+                {
+                  label: 'Bara & Arang (Oranye — Default)',
+                  value: 'bara',
+                },
+                {
+                  label: 'Merah Caturdaya',
+                  value: 'merah',
+                },
+                {
+                  label: 'Biru Industrial',
+                  value: 'biru',
+                },
+                {
+                  label: 'Kustom (Atur Warna Sendiri)',
+                  value: 'custom',
+                },
+              ],
+            },
+            {
+              name: 'customAccentColor',
+              label: 'Warna Aksen / Tombol (Hex)',
+              type: 'text',
+              defaultValue: '#EA580C',
+              validate: validateHexColor,
+              admin: {
+                condition: (data) => data?.themePreset === 'custom',
+                components: {
+                  Field: './components/admin/ColorPickerField#ColorPickerField',
+                },
+              },
+            },
+            {
+              name: 'customDarkColor',
+              label: 'Warna Gelap / Banner & Footer (Hex)',
+              type: 'text',
+              defaultValue: '#1C1917',
+              validate: validateHexColor,
+              admin: {
+                condition: (data) => data?.themePreset === 'custom',
+                components: {
+                  Field: './components/admin/ColorPickerField#ColorPickerField',
+                },
+              },
+            },
+            {
+              name: 'customSurfaceColor',
+              label: 'Warna Latar Sekunder (Hex)',
+              type: 'text',
+              defaultValue: '#F5F0EA',
+              validate: validateHexColor,
+              admin: {
+                condition: (data) => data?.themePreset === 'custom',
+                components: {
+                  Field: './components/admin/ColorPickerField#ColorPickerField',
+                },
+              },
+            },
+          ],
+        },
+      ],
+    },
+  ],
+}
