@@ -1,12 +1,20 @@
 import type { GlobalConfig } from 'payload'
 
-import { globalAccess, globalHooks, mediaField, textareaField, textField } from './shared'
+import {
+  globalAccess,
+  globalHooks,
+  globalLivePreview,
+  mediaField,
+  textareaField,
+  textField,
+} from './shared'
 
 export const Industries: GlobalConfig = {
   slug: 'industries',
   label: 'Projects / Industri',
   admin: {
     group: 'Konten',
+    livePreview: globalLivePreview('/projects'),
   },
   access: globalAccess,
   hooks: globalHooks,

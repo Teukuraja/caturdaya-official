@@ -1,21 +1,20 @@
 import type { GlobalConfig } from 'payload'
 
-import { globalAccess, globalHooks, mediaField, textareaField, textField } from './shared'
+import {
+  globalAccess,
+  globalHooks,
+  globalLivePreview,
+  mediaField,
+  textareaField,
+  textField,
+} from './shared'
 
 export const Home: GlobalConfig = {
   slug: 'home',
   label: 'Halaman utama',
   admin: {
     group: 'Konten',
-    livePreview: {
-      url: ({ req }) => {
-        const origin =
-          req.origin && req.origin !== 'null'
-            ? req.origin
-            : process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
-        return `${origin.replace(/\/+$/, '')}/`
-      },
-    },
+    livePreview: globalLivePreview('/'),
   },
   access: globalAccess,
   hooks: globalHooks,

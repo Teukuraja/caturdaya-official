@@ -24,6 +24,19 @@ export const globalHooks: NonNullable<GlobalConfig['hooks']> = {
   afterChange: [revalidateSiteContent],
 }
 
+export function globalLivePreview(
+  pathname: `/${string}`,
+): NonNullable<NonNullable<GlobalConfig['admin']>['livePreview']> {
+  return {
+    url: ({ req }) => {
+      const baseUrl =
+        process.env.NEXT_PUBLIC_SERVER_URL?.trim() ||
+        (req.origin && req.origin !== 'null' ? req.origin : 'http://localhost:3000')
+      return `${baseUrl.replace(/\/+$/, '')}${pathname}`
+    },
+  }
+}
+
 export function textField(name: string, label: string): Field {
   return {
     name,

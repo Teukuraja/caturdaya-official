@@ -1,21 +1,13 @@
 import type { GlobalConfig } from 'payload'
 
-import { globalAccess, globalHooks, mediaField } from './shared'
+import { globalAccess, globalHooks, globalLivePreview, mediaField } from './shared'
 
 export const Downloads: GlobalConfig = {
   slug: 'downloads',
   label: 'Downloads / Dokumen',
   admin: {
     group: 'Konten',
-    livePreview: {
-      url: ({ req }) => {
-        const origin =
-          req.origin && req.origin !== 'null'
-            ? req.origin
-            : process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
-        return `${origin.replace(/\/+$/, '')}/downloads`
-      },
-    },
+    livePreview: globalLivePreview('/downloads'),
   },
   access: globalAccess,
   hooks: globalHooks,
