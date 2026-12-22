@@ -1,6 +1,13 @@
 import type { GlobalConfig, TextFieldSingleValidation } from 'payload'
 
-import { globalAccess, globalHooks, mediaField, textareaField, textField } from './shared'
+import {
+  globalAccess,
+  globalHooks,
+  globalLivePreview,
+  mediaField,
+  textareaField,
+  textField,
+} from './shared'
 
 const HEX_COLOR_RE = /^#[0-9A-Fa-f]{6}$/
 
@@ -17,6 +24,7 @@ export const General: GlobalConfig = {
   label: 'Umum',
   admin: {
     group: 'Konten',
+    livePreview: globalLivePreview('/'),
   },
   access: globalAccess,
   hooks: globalHooks,
