@@ -6,7 +6,7 @@ import type { Media, Product, ProductCategory } from '@/payload-types'
 
 export type ThemePreset = 'bara' | 'merah' | 'biru' | 'custom'
 
-export type FontKey =
+export type CuratedFontKey =
   | 'inter'
   | 'plus-jakarta-sans'
   | 'dm-sans'
@@ -17,6 +17,16 @@ export type FontKey =
   | 'poppins'
   | 'roboto'
   | 'lato'
+  | 'open-sans'
+  | 'work-sans'
+  | 'outfit'
+  | 'nunito-sans'
+  | 'urbanist'
+  | 'sora'
+  | 'barlow'
+  | 'rubik'
+
+export type FontKey = CuratedFontKey | 'custom'
 
 const VALID_FONT_KEYS = new Set<string>([
   'inter',
@@ -29,7 +39,18 @@ const VALID_FONT_KEYS = new Set<string>([
   'poppins',
   'roboto',
   'lato',
+  'open-sans',
+  'work-sans',
+  'outfit',
+  'nunito-sans',
+  'urbanist',
+  'sora',
+  'barlow',
+  'rubik',
+  'custom',
 ])
+
+const CUSTOM_FONT_NAME_RE = /^[A-Za-z0-9][A-Za-z0-9\s-]{0,79}$/
 
 export type ThemeColors = {
   preset: ThemePreset
@@ -61,7 +82,9 @@ export type SiteContent = {
     brandSubtitleSize: number
     theme: ThemeColors
     headingFont: FontKey
+    customHeadingFont: string
     bodyFont: FontKey
+    customBodyFont: string
     footerNote: string
     navAbout: string
     navServices: string
@@ -271,6 +294,16 @@ function resolveFont(value: string | null | undefined): FontKey {
   return 'inter'
 }
 
+function sanitizeCustomFontName(value: string | null | undefined): string {
+  if (!value) return ''
+  const cleaned = value
+    .replace(/['"]/g, '')
+    .replace(/\+/g, ' ')
+    .trim()
+    .replace(/\s+/g, ' ')
+  return CUSTOM_FONT_NAME_RE.test(cleaned) ? cleaned : ''
+}
+
 function resolveTheme(general: {
   themePreset?: string | null
   customAccentColor?: string | null
@@ -356,7 +389,9 @@ async function fetchSiteContent(): Promise<SiteContent> {
       brandSubtitleSize: num(general.brandSubtitleSize, 11, 9, 16),
       theme: resolveTheme(general),
       headingFont: resolveFont(general.headingFont),
+      customHeadingFont: sanitizeCustomFontName(general.customHeadingFont),
       bodyFont: resolveFont(general.bodyFont),
+      customBodyFont: sanitizeCustomFontName(general.customBodyFont),
       footerNote: str(general.footerNote),
       navAbout: str(general.navAbout),
       navServices: str(general.navServices),

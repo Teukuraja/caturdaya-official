@@ -585,8 +585,21 @@ export interface General {
         | 'poppins'
         | 'roboto'
         | 'lato'
+        | 'open-sans'
+        | 'work-sans'
+        | 'outfit'
+        | 'nunito-sans'
+        | 'urbanist'
+        | 'sora'
+        | 'barlow'
+        | 'rubik'
+        | 'custom'
       )
     | null;
+  /**
+   * Ketik nama persis dari fonts.google.com. Jika kosong atau gagal dimuat, otomatis kembali ke Inter.
+   */
+  customHeadingFont?: string | null;
   bodyFont?:
     | (
         | 'inter'
@@ -599,8 +612,21 @@ export interface General {
         | 'poppins'
         | 'roboto'
         | 'lato'
+        | 'open-sans'
+        | 'work-sans'
+        | 'outfit'
+        | 'nunito-sans'
+        | 'urbanist'
+        | 'sora'
+        | 'barlow'
+        | 'rubik'
+        | 'custom'
       )
     | null;
+  /**
+   * Ketik nama persis dari fonts.google.com. Jika kosong atau gagal dimuat, otomatis kembali ke Inter.
+   */
+  customBodyFont?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -896,7 +922,9 @@ export interface GeneralSelect<T extends boolean = true> {
   customDarkColor?: T;
   customSurfaceColor?: T;
   headingFont?: T;
+  customHeadingFont?: T;
   bodyFont?: T;
+  customBodyFont?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

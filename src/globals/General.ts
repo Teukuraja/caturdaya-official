@@ -22,6 +22,15 @@ const FONT_OPTIONS = [
   { label: 'Poppins', value: 'poppins' },
   { label: 'Roboto', value: 'roboto' },
   { label: 'Lato', value: 'lato' },
+  { label: 'Open Sans', value: 'open-sans' },
+  { label: 'Work Sans', value: 'work-sans' },
+  { label: 'Outfit', value: 'outfit' },
+  { label: 'Nunito Sans', value: 'nunito-sans' },
+  { label: 'Urbanist', value: 'urbanist' },
+  { label: 'Sora', value: 'sora' },
+  { label: 'Barlow', value: 'barlow' },
+  { label: 'Rubik', value: 'rubik' },
+  { label: 'Custom Google Font (Ketik Nama Sendiri)', value: 'custom' },
 ]
 
 const validateHexColor: TextFieldSingleValidation = (value, { siblingData }) => {
@@ -233,11 +242,37 @@ export const General: GlobalConfig = {
               options: FONT_OPTIONS,
             },
             {
+              name: 'customHeadingFont',
+              label: 'Nama Google Font Judul',
+              type: 'text',
+              required: false,
+              maxLength: 100,
+              admin: {
+                placeholder: 'Contoh: Playfair Display',
+                description:
+                  'Ketik nama persis dari fonts.google.com. Jika kosong atau gagal dimuat, otomatis kembali ke Inter.',
+                condition: (data) => data?.headingFont === 'custom',
+              },
+            },
+            {
               name: 'bodyFont',
               label: 'Font Isi / Paragraf',
               type: 'select',
               defaultValue: 'inter',
               options: FONT_OPTIONS,
+            },
+            {
+              name: 'customBodyFont',
+              label: 'Nama Google Font Paragraf',
+              type: 'text',
+              required: false,
+              maxLength: 100,
+              admin: {
+                placeholder: 'Contoh: Source Sans 3',
+                description:
+                  'Ketik nama persis dari fonts.google.com. Jika kosong atau gagal dimuat, otomatis kembali ke Inter.',
+                condition: (data) => data?.bodyFont === 'custom',
+              },
             },
           ],
         },
