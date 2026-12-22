@@ -94,10 +94,24 @@ export const Downloads: GlobalConfig = {
           label: 'Daftar Dokumen',
           fields: [
             {
+              name: 'showDownloadSectionOnHome',
+              label: 'Tampilkan tombol download di Beranda',
+              type: 'checkbox',
+              defaultValue: true,
+              admin: {
+                description:
+                  'Aktifkan untuk menampilkan bagian & tombol unduh dokumen utama di Beranda (/). Jika dimatikan, bagian download di Beranda disembunyikan dan tautan "Download the List" di top bar mengarah ke /downloads.',
+              },
+            },
+            {
               name: 'items',
               label: 'Daftar dokumen',
               type: 'array',
               maxRows: 50,
+              admin: {
+                description:
+                  'Seluruh dokumen dalam daftar ini tampil lengkap di halaman /downloads. Hanya 1 dokumen utama (urutan pertama yang dicentang) yang ditampilkan di Beranda (/).',
+              },
               fields: [
                 {
                   name: 'category',
@@ -114,6 +128,16 @@ export const Downloads: GlobalConfig = {
                   maxLength: 5000,
                 },
                 mediaField('file', 'Berkas PDF'),
+                {
+                  name: 'showOnHome',
+                  label: 'Tampilkan sebagai dokumen utama di Beranda',
+                  type: 'checkbox',
+                  defaultValue: false,
+                  admin: {
+                    description:
+                      'Hanya 1 dokumen utama (item pertama yang dicentang) yang tampil di Beranda dan tautan top bar. Semua dokumen lainnya tetap muncul lengkap di /downloads.',
+                  },
+                },
               ],
             },
           ],

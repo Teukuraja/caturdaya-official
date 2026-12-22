@@ -185,32 +185,36 @@ export function StatGrid({ stats }: { stats: SiteContent['home']['stats'] }) {
 /** Reference list download, shared by the home and projects pages. */
 export function ReferenceSection({
   home,
+  featuredDocument,
   projectsLink = false,
 }: {
   home: SiteContent['home']
+  featuredDocument: SiteContent['downloads']['featuredHomeDocument']
   projectsLink?: boolean
 }) {
+  if (!featuredDocument?.file) {
+    return null
+  }
+
   return (
     <section className={cn('border-y border-border bg-surface', sectionSpace)}>
       <div className={container}>
         <Reveal>
           <SectionIntro
             eyebrow={home.referenceEyebrow}
-            title={home.referenceTitle}
+            title={featuredDocument.title || home.referenceTitle}
             text={home.referenceText}
           />
           <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:gap-4">
-            {home.referenceFile ? (
-              <a
-                href={home.referenceFile}
-                target="_blank"
-                rel="noreferrer"
-                className={buttonEmber}
-              >
-                <Download aria-hidden className="size-4" />
-                {home.referenceButton}
-              </a>
-            ) : null}
+            <a
+              href={featuredDocument.file}
+              target="_blank"
+              rel="noreferrer"
+              className={buttonEmber}
+            >
+              <Download aria-hidden className="size-4" />
+              {home.referenceButton}
+            </a>
             {projectsLink ? (
               <Link href="/projects" className={buttonOutline}>
                 {home.industriesEyebrow}

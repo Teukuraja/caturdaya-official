@@ -64,9 +64,20 @@ export function SiteHeader({ content }: { content: SiteContent }) {
               </a>
             </li>
             <li className="pl-5">
-              <Link href="/downloads" className="hover:text-ink-foreground">
-                {home.referenceButton}
-              </Link>
+              {downloads.featuredHomeDocument?.file ? (
+                <a
+                  href={downloads.featuredHomeDocument.file}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="hover:text-ink-foreground"
+                >
+                  {home.referenceButton}
+                </a>
+              ) : (
+                <Link href="/downloads" className="hover:text-ink-foreground">
+                  {home.referenceButton}
+                </Link>
+              )}
             </li>
           </ul>
         </div>

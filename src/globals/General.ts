@@ -11,6 +11,19 @@ import {
 
 const HEX_COLOR_RE = /^#[0-9A-Fa-f]{6}$/
 
+const FONT_OPTIONS = [
+  { label: 'Inter (Default)', value: 'inter' },
+  { label: 'Plus Jakarta Sans', value: 'plus-jakarta-sans' },
+  { label: 'DM Sans', value: 'dm-sans' },
+  { label: 'IBM Plex Sans', value: 'ibm-plex-sans' },
+  { label: 'Montserrat', value: 'montserrat' },
+  { label: 'Manrope', value: 'manrope' },
+  { label: 'Space Grotesk', value: 'space-grotesk' },
+  { label: 'Poppins', value: 'poppins' },
+  { label: 'Roboto', value: 'roboto' },
+  { label: 'Lato', value: 'lato' },
+]
+
 const validateHexColor: TextFieldSingleValidation = (value, { siblingData }) => {
   const isCustom = (siblingData as { themePreset?: unknown } | undefined)?.themePreset === 'custom'
   if (!value) {
@@ -211,6 +224,20 @@ export const General: GlobalConfig = {
                   Field: './components/admin/ColorPickerField#ColorPickerField',
                 },
               },
+            },
+            {
+              name: 'headingFont',
+              label: 'Font Judul / Heading',
+              type: 'select',
+              defaultValue: 'inter',
+              options: FONT_OPTIONS,
+            },
+            {
+              name: 'bodyFont',
+              label: 'Font Isi / Paragraf',
+              type: 'select',
+              defaultValue: 'inter',
+              options: FONT_OPTIONS,
             },
           ],
         },

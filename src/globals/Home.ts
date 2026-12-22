@@ -73,8 +73,27 @@ export const Home: GlobalConfig = {
             textField('referenceEyebrow', 'Label bagian daftar pengalaman'),
             textField('referenceTitle', 'Judul bagian daftar pengalaman'),
             textareaField('referenceText', 'Teks bagian daftar pengalaman'),
-            textField('referenceButton', 'Tombol daftar pengalaman'),
-            mediaField('referenceFile', 'Berkas daftar pengalaman (PDF)'),
+            {
+              name: 'referenceButton',
+              label: 'Tombol daftar pengalaman',
+              type: 'text',
+              required: true,
+              maxLength: 5000,
+              admin: {
+                description:
+                  'Berkas PDF utama & visibilitas bagian unduhan di Beranda diatur terpusat melalui menu Konten → Downloads / Dokumen (tanpa duplikasi upload PDF).',
+              },
+            },
+            {
+              name: 'referenceFile',
+              label: 'Berkas daftar pengalaman (PDF)',
+              type: 'upload',
+              relationTo: 'media',
+              required: false,
+              admin: {
+                hidden: true,
+              },
+            },
             textField('ctaTitle', 'Judul ajakan kontak'),
             textareaField('ctaText', 'Teks ajakan kontak'),
             textField('ctaButton', 'Tombol ajakan kontak'),

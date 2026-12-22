@@ -573,6 +573,34 @@ export interface General {
   customAccentColor?: string | null;
   customDarkColor?: string | null;
   customSurfaceColor?: string | null;
+  headingFont?:
+    | (
+        | 'inter'
+        | 'plus-jakarta-sans'
+        | 'dm-sans'
+        | 'ibm-plex-sans'
+        | 'montserrat'
+        | 'manrope'
+        | 'space-grotesk'
+        | 'poppins'
+        | 'roboto'
+        | 'lato'
+      )
+    | null;
+  bodyFont?:
+    | (
+        | 'inter'
+        | 'plus-jakarta-sans'
+        | 'dm-sans'
+        | 'ibm-plex-sans'
+        | 'montserrat'
+        | 'manrope'
+        | 'space-grotesk'
+        | 'poppins'
+        | 'roboto'
+        | 'lato'
+      )
+    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -615,8 +643,11 @@ export interface Home {
   referenceEyebrow: string;
   referenceTitle: string;
   referenceText: string;
+  /**
+   * Berkas PDF utama & visibilitas bagian unduhan di Beranda diatur terpusat melalui menu Konten → Downloads / Dokumen (tanpa duplikasi upload PDF).
+   */
   referenceButton: string;
-  referenceFile: number | Media;
+  referenceFile?: (number | null) | Media;
   ctaTitle: string;
   ctaText: string;
   ctaButton: string;
@@ -792,11 +823,22 @@ export interface Download {
   allTitle: string;
   downloadLabel: string;
   emptyText: string;
+  /**
+   * Aktifkan untuk menampilkan bagian & tombol unduh dokumen utama di Beranda (/). Jika dimatikan, bagian download di Beranda disembunyikan dan tautan "Download the List" di top bar mengarah ke /downloads.
+   */
+  showDownloadSectionOnHome?: boolean | null;
+  /**
+   * Seluruh dokumen dalam daftar ini tampil lengkap di halaman /downloads. Hanya 1 dokumen utama (urutan pertama yang dicentang) yang ditampilkan di Beranda (/).
+   */
   items?:
     | {
         category: string;
         title: string;
         file: number | Media;
+        /**
+         * Hanya 1 dokumen utama (item pertama yang dicentang) yang tampil di Beranda dan tautan top bar. Semua dokumen lainnya tetap muncul lengkap di /downloads.
+         */
+        showOnHome?: boolean | null;
         id?: string | null;
       }[]
     | null;
@@ -853,6 +895,8 @@ export interface GeneralSelect<T extends boolean = true> {
   customAccentColor?: T;
   customDarkColor?: T;
   customSurfaceColor?: T;
+  headingFont?: T;
+  bodyFont?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -1072,12 +1116,14 @@ export interface DownloadsSelect<T extends boolean = true> {
   allTitle?: T;
   downloadLabel?: T;
   emptyText?: T;
+  showDownloadSectionOnHome?: T;
   items?:
     | T
     | {
         category?: T;
         title?: T;
         file?: T;
+        showOnHome?: T;
         id?: T;
       };
   updatedAt?: T;

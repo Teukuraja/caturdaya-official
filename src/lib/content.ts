@@ -6,6 +6,31 @@ import type { Media, Product, ProductCategory } from '@/payload-types'
 
 export type ThemePreset = 'bara' | 'merah' | 'biru' | 'custom'
 
+export type FontKey =
+  | 'inter'
+  | 'plus-jakarta-sans'
+  | 'dm-sans'
+  | 'ibm-plex-sans'
+  | 'montserrat'
+  | 'manrope'
+  | 'space-grotesk'
+  | 'poppins'
+  | 'roboto'
+  | 'lato'
+
+const VALID_FONT_KEYS = new Set<string>([
+  'inter',
+  'plus-jakarta-sans',
+  'dm-sans',
+  'ibm-plex-sans',
+  'montserrat',
+  'manrope',
+  'space-grotesk',
+  'poppins',
+  'roboto',
+  'lato',
+])
+
 export type ThemeColors = {
   preset: ThemePreset
   accent: string
@@ -35,6 +60,8 @@ export type SiteContent = {
     brandTitleSize: number
     brandSubtitleSize: number
     theme: ThemeColors
+    headingFont: FontKey
+    bodyFont: FontKey
     footerNote: string
     navAbout: string
     navServices: string
@@ -203,11 +230,18 @@ export type SiteContent = {
     allTitle: string
     downloadLabel: string
     emptyText: string
+    showDownloadSectionOnHome: boolean
     items: Array<{
       category: string
       title: string
       file: string
+      showOnHome: boolean
     }>
+    featuredHomeDocument: {
+      category: string
+      title: string
+      file: string
+    } | null
   }
 }
 
@@ -228,6 +262,13 @@ function num(value: number | null | undefined, fallback: number, min: number, ma
 function safeHex(value: string | null | undefined, fallback: string): string {
   const trimmed = value?.trim()
   return trimmed && HEX_COLOR_RE.test(trimmed) ? trimmed : fallback
+}
+
+function resolveFont(value: string | null | undefined): FontKey {
+  if (value && VALID_FONT_KEYS.has(value)) {
+    return value as FontKey
+  }
+  return 'inter'
 }
 
 function resolveTheme(general: {
@@ -282,6 +323,23 @@ async function fetchSiteContent(): Promise<SiteContent> {
     text: str(item.text),
     image: mediaUrl(item.image),
   }))
+  const showDownloadSectionOnHome = downloads.showDownloadSectionOnHome ?? true
+  const downloadItems = (downloads.items ?? []).map((item) => ({
+    category: str(item.category),
+    title: str(item.title),
+    file: mediaUrl(item.file),
+    showOnHome: Boolean(item.showOnHome),
+  }))
+  const primaryHomeDoc = showDownloadSectionOnHome
+    ? (downloadItems.find((item) => item.showOnHome && Boolean(item.file)) ?? null)
+    : null
+  const featuredHomeDocument = primaryHomeDoc
+    ? {
+        category: primaryHomeDoc.category,
+        title: primaryHomeDoc.title,
+        file: primaryHomeDoc.file,
+      }
+    : null
 
   return {
     general: {
@@ -297,6 +355,8 @@ async function fetchSiteContent(): Promise<SiteContent> {
       brandTitleSize: num(general.brandTitleSize, 16, 12, 28),
       brandSubtitleSize: num(general.brandSubtitleSize, 11, 9, 16),
       theme: resolveTheme(general),
+      headingFont: resolveFont(general.headingFont),
+      bodyFont: resolveFont(general.bodyFont),
       footerNote: str(general.footerNote),
       navAbout: str(general.navAbout),
       navServices: str(general.navServices),
@@ -360,7 +420,7 @@ async function fetchSiteContent(): Promise<SiteContent> {
       referenceTitle: str(home.referenceTitle),
       referenceText: str(home.referenceText),
       referenceButton: str(home.referenceButton),
-      referenceFile: mediaUrl(home.referenceFile),
+      referenceFile: featuredHomeDocument?.file ?? '',
       ctaTitle: str(home.ctaTitle),
       ctaText: str(home.ctaText),
       ctaButton: str(home.ctaButton),
@@ -456,11 +516,9 @@ async function fetchSiteContent(): Promise<SiteContent> {
       allTitle: str(downloads.allTitle),
       downloadLabel: str(downloads.downloadLabel),
       emptyText: str(downloads.emptyText),
-      items: (downloads.items ?? []).map((item) => ({
-        category: str(item.category),
-        title: str(item.title),
-        file: mediaUrl(item.file),
-      })),
+      showDownloadSectionOnHome,
+      items: downloadItems,
+      featuredHomeDocument,
     },
   }
 }

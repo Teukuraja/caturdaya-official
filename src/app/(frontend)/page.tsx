@@ -38,7 +38,7 @@ export const metadata: Metadata = {
 }
 
 export default async function HomePage() {
-  const { home, about, services, industries, partners, general } = await getContent()
+  const { home, about, services, industries, partners, general, downloads } = await getContent()
 
   return (
     <>
@@ -313,7 +313,11 @@ export default async function HomePage() {
       </section>
 
       {/* 8. Reference List */}
-      <ReferenceSection home={home} projectsLink />
+      <ReferenceSection
+        home={home}
+        featuredDocument={downloads.featuredHomeDocument}
+        projectsLink
+      />
 
       {/* 9. Vision and mission */}
       <section className={cn('bg-background', sectionSpace)}>

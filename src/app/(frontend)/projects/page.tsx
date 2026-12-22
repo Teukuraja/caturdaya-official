@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 }
 
 export default async function ProjectsPage() {
-  const { industries, home } = await getContent()
+  const { industries, home, downloads } = await getContent()
 
   return (
     <>
@@ -65,7 +65,7 @@ export default async function ProjectsPage() {
         </div>
       </section>
 
-      <ReferenceSection home={home} />
+      <ReferenceSection home={home} featuredDocument={downloads.featuredHomeDocument} />
 
       <CtaBand home={home} />
     </>
