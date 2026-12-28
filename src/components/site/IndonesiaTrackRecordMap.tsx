@@ -8,7 +8,8 @@ import { useMemo, useState } from 'react'
 import indonesiaGeoRaw from '@/data/indonesia-geo.json'
 import type { SiteContent } from '@/lib/content'
 import { cn } from '@/lib/utils'
-import { Eyebrow, StatGrid } from './parts'
+import { Eyebrow } from './parts'
+import { RollingNumber } from './RollingNumber'
 
 type Plant = SiteContent['about']['trackRecordPlants'][number]
 type TrackRecordStat = SiteContent['about']['trackRecordStats'][number]
@@ -243,58 +244,85 @@ export function IndonesiaTrackRecordMap({
     setSelectedIndex((prev) => (prev === idx ? null : idx))
   }
 
-  const mapPanel = (
-    <div className="space-y-5">
-      <div className="overflow-hidden border border-border bg-card shadow-photo">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-surface px-5 py-3">
-          {mapTitle ? <p className="eyebrow text-muted-foreground">{mapTitle}</p> : <span />}
-          {!useManualImage ? (
-            <div
-              role="group"
-              aria-label="Cakupan tampilan peta Indonesia"
-              className="inline-flex border border-border bg-card text-[11px] font-semibold tracking-[0.08em] uppercase"
-            >
-              <button
-                type="button"
-                onClick={() => setScope('focus')}
-                aria-pressed={scope === 'focus'}
-                className={cn(
-                  'cursor-pointer px-3 py-1.5 transition-colors',
-                  scope === 'focus'
-                    ? 'bg-ember-deep text-ember-foreground'
-                    : 'text-muted-foreground hover:text-foreground',
-                )}
+  const topStatsBlock =
+    stats.length > 0 || highlight ? (
+      <div className="w-full min-w-0 space-y-4">
+        {stats.length > 0 ? (
+          <dl className="grid w-full min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {stats.map((s) => (
+              <div
+                key={s.label}
+                className="flex min-w-0 flex-col border border-border border-t-2 border-t-ember bg-card px-5 py-5"
               >
-                Sumatra – Sulawesi
-              </button>
-              <button
-                type="button"
-                onClick={() => setScope('full')}
-                aria-pressed={scope === 'full'}
-                className={cn(
-                  'cursor-pointer border-l border-border px-3 py-1.5 transition-colors',
-                  scope === 'full'
-                    ? 'bg-ember-deep text-ember-foreground'
-                    : 'text-muted-foreground hover:text-foreground',
-                )}
-              >
-                Full Indonesia
-              </button>
-            </div>
-          ) : null}
-        </div>
+                <dd className="text-2xl font-medium tracking-[-0.02em] sm:text-[1.75rem]">
+                  <RollingNumber value={s.value} />
+                </dd>
+                <dt className="mt-1 text-sm leading-snug text-muted-foreground">{s.label}</dt>
+              </div>
+            ))}
+          </dl>
+        ) : null}
 
-        {useManualImage ? (
-          <div className="p-4 sm:p-6">
-            <img
-              src={mapImage}
-              alt={mapTitle || 'Indonesia Cement Plants Map'}
-              loading="lazy"
-              className="h-auto w-full object-contain"
-            />
+        {highlight ? (
+          <div className="w-full min-w-0 border border-border bg-ink px-5 py-4 text-ink-foreground sm:px-7 sm:py-5">
+            <p className="copy-card text-ink-foreground/90">{highlight}</p>
           </div>
-        ) : (
-          <div className="relative bg-surface/40">
+        ) : null}
+      </div>
+    ) : null
+
+  const mapCard = (
+    <div className="flex h-full w-full min-w-0 flex-col overflow-hidden border border-border bg-card shadow-photo">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border bg-surface px-4 py-3 sm:px-5">
+        {mapTitle ? <p className="eyebrow min-w-0 text-muted-foreground">{mapTitle}</p> : <span />}
+        {!useManualImage ? (
+          <div
+            role="group"
+            aria-label="Cakupan tampilan peta Indonesia"
+            className="inline-flex max-w-full shrink-0 border border-border bg-card text-[10px] font-semibold tracking-[0.07em] uppercase sm:text-[11px]"
+          >
+            <button
+              type="button"
+              onClick={() => setScope('focus')}
+              aria-pressed={scope === 'focus'}
+              className={cn(
+                'cursor-pointer px-2.5 py-1.5 transition-colors sm:px-3',
+                scope === 'focus'
+                  ? 'bg-ember-deep text-ember-foreground'
+                  : 'text-muted-foreground hover:text-foreground',
+              )}
+            >
+              Sumatra – Sulawesi
+            </button>
+            <button
+              type="button"
+              onClick={() => setScope('full')}
+              aria-pressed={scope === 'full'}
+              className={cn(
+                'cursor-pointer border-l border-border px-2.5 py-1.5 transition-colors sm:px-3',
+                scope === 'full'
+                  ? 'bg-ember-deep text-ember-foreground'
+                  : 'text-muted-foreground hover:text-foreground',
+              )}
+            >
+              Full Indonesia
+            </button>
+          </div>
+        ) : null}
+      </div>
+
+      {useManualImage ? (
+        <div className="flex flex-1 items-center justify-center p-4 sm:p-6">
+          <img
+            src={mapImage}
+            alt={mapTitle || 'Indonesia Cement Plants Map'}
+            loading="lazy"
+            className="h-auto w-full object-contain"
+          />
+        </div>
+      ) : (
+        <div className="flex flex-1 flex-col">
+          <div className="relative flex flex-1 items-center justify-center bg-surface/40">
             <svg
               viewBox={`0 0 ${SVG_W} ${SVG_H}`}
               role="img"
@@ -418,146 +446,141 @@ export function IndonesiaTrackRecordMap({
                 })}
               </g>
             </svg>
+          </div>
 
-            {/* Interactive detail bar (works smoothly on both desktop hover & mobile tap) */}
-            <div className="border-t border-border bg-card px-5 py-3.5">
-              {activePlant && activeIndex !== null ? (
-                <div className="flex items-start justify-between gap-4">
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex size-6 shrink-0 items-center justify-center bg-ember-deep text-xs font-semibold text-ember-foreground tabular-nums">
-                        {activeIndex + 1}
+          {/* Interactive detail bar (works smoothly on both desktop hover & mobile tap) */}
+          <div className="shrink-0 border-t border-border bg-card px-4 py-3.5 sm:px-5">
+            {activePlant && activeIndex !== null ? (
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex size-6 shrink-0 items-center justify-center bg-ember-deep text-xs font-semibold text-ember-foreground tabular-nums">
+                      {activeIndex + 1}
+                    </span>
+                    <p className="text-sm font-semibold text-foreground">{activePlant.name}</p>
+                    {activePlant.region ? (
+                      <span className="text-xs text-muted-foreground">
+                        · {activePlant.region}
                       </span>
-                      <p className="text-sm font-semibold text-foreground">{activePlant.name}</p>
-                      {activePlant.region ? (
-                        <span className="text-xs text-muted-foreground">
-                          · {activePlant.region}
-                        </span>
-                      ) : null}
-                    </div>
-                    {activePlant.note ? (
-                      <p className="mt-1.5 text-sm leading-snug text-muted-foreground">
-                        {activePlant.note}
-                      </p>
-                    ) : null}
-                    {typeof activePlant.latitude === 'number' &&
-                    typeof activePlant.longitude === 'number' ? (
-                      <p className="mt-1 text-[11px] tracking-[0.04em] text-muted-foreground/80 tabular-nums">
-                        {formatCoord(activePlant.latitude, activePlant.longitude)}
-                      </p>
                     ) : null}
                   </div>
-                  {selectedIndex !== null ? (
-                    <button
-                      type="button"
-                      onClick={() => setSelectedIndex(null)}
-                      aria-label="Tutup detail pabrik"
-                      className="shrink-0 cursor-pointer border border-border p-1.5 text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
-                    >
-                      <X className="size-3.5" aria-hidden />
-                    </button>
+                  {activePlant.note ? (
+                    <p className="mt-1.5 text-sm leading-snug text-muted-foreground">
+                      {activePlant.note}
+                    </p>
+                  ) : null}
+                  {typeof activePlant.latitude === 'number' &&
+                  typeof activePlant.longitude === 'number' ? (
+                    <p className="mt-1 text-[11px] tracking-[0.04em] text-muted-foreground/80 tabular-nums">
+                      {formatCoord(activePlant.latitude, activePlant.longitude)}
+                    </p>
                   ) : null}
                 </div>
-              ) : (
-                <p className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <MapPin className="size-3.5 shrink-0 text-ember-deep" aria-hidden />
-                  <span>
-                    Hover or tap any numbered pin or plant name to inspect location details.
-                  </span>
-                </p>
-              )}
-            </div>
-          </div>
-        )}
-      </div>
-
-      {highlight ? (
-        <div className="border border-border bg-ink px-6 py-5 text-ink-foreground">
-          <p className="copy-card text-ink-foreground/90">{highlight}</p>
-        </div>
-      ) : null}
-    </div>
-  )
-
-  const listAndStatsPanel = (
-    <div className="space-y-6">
-      {stats.length > 0 ? <StatGrid stats={stats} /> : null}
-
-      {plants.length > 0 ? (
-        <div className="border border-border bg-card p-6 sm:p-7">
-          {plantsTitle ? <Eyebrow>{plantsTitle}</Eyebrow> : null}
-          <ol
-            className={cn(
-              'mt-5 grid gap-x-4 gap-y-1.5',
-              layout === 'side' ? 'sm:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-3',
-            )}
-          >
-            {plants.map((plant, idx) => {
-              const isActive = activeIndex === idx
-              const isSelected = selectedIndex === idx
-              return (
-                <li key={`${plant.name}-${idx}`}>
+                {selectedIndex !== null ? (
                   <button
                     type="button"
-                    onMouseEnter={() => setHoveredIndex(idx)}
-                    onMouseLeave={() => setHoveredIndex(null)}
-                    onClick={() => handleTogglePlant(idx)}
-                    aria-pressed={isSelected}
-                    className={cn(
-                      'flex w-full cursor-pointer items-baseline gap-2.5 border px-2.5 py-2 text-left text-sm transition-colors',
-                      isActive
-                        ? 'border-ember bg-surface text-foreground'
-                        : 'border-transparent text-foreground hover:border-border hover:bg-surface/60',
-                    )}
+                    onClick={() => setSelectedIndex(null)}
+                    aria-label="Tutup detail pabrik"
+                    className="shrink-0 cursor-pointer border border-border p-1.5 text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
                   >
-                    <span
-                      className={cn(
-                        'inline-flex size-5 shrink-0 items-center justify-center text-xs font-semibold tabular-nums transition-colors',
-                        isActive
-                          ? 'bg-ember-deep text-ember-foreground'
-                          : 'bg-surface text-ember-deep',
-                      )}
-                    >
-                      {idx + 1}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-medium">{plant.name}</span>
-                      {plant.region ? (
-                        <span className="block text-xs text-muted-foreground">{plant.region}</span>
-                      ) : null}
-                    </span>
+                    <X className="size-3.5" aria-hidden />
                   </button>
-                </li>
-              )
-            })}
-          </ol>
+                ) : null}
+              </div>
+            ) : (
+              <p className="flex items-center gap-2 text-xs text-muted-foreground">
+                <MapPin className="size-3.5 shrink-0 text-ember-deep" aria-hidden />
+                <span>
+                  Hover or tap any numbered pin or plant name to inspect location details.
+                </span>
+              </p>
+            )}
+          </div>
         </div>
-      ) : null}
+      )}
     </div>
   )
 
-  if (layout === 'top') {
-    return (
-      <div className="mt-10 space-y-8 lg:mt-14">
-        {listAndStatsPanel}
-        {mapPanel}
+  const plantsListCard =
+    plants.length > 0 ? (
+      <div className="flex h-full w-full min-w-0 flex-col border border-border bg-card p-5 sm:p-6">
+        {plantsTitle ? <Eyebrow>{plantsTitle}</Eyebrow> : null}
+        <ol
+          className={cn(
+            'mt-4 grid flex-1 content-start gap-x-3 gap-y-1.5',
+            layout === 'side'
+              ? 'grid-cols-1 sm:grid-cols-2'
+              : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4',
+          )}
+        >
+          {plants.map((plant, idx) => {
+            const isActive = activeIndex === idx
+            const isSelected = selectedIndex === idx
+            return (
+              <li key={`${plant.name}-${idx}`} className="min-w-0">
+                <button
+                  type="button"
+                  onMouseEnter={() => setHoveredIndex(idx)}
+                  onMouseLeave={() => setHoveredIndex(null)}
+                  onClick={() => handleTogglePlant(idx)}
+                  aria-pressed={isSelected}
+                  className={cn(
+                    'flex w-full min-w-0 cursor-pointer items-baseline gap-2.5 border px-2.5 py-2 text-left text-sm transition-colors',
+                    isActive
+                      ? 'border-ember bg-surface text-foreground'
+                      : 'border-transparent text-foreground hover:border-border hover:bg-surface/60',
+                  )}
+                >
+                  <span
+                    className={cn(
+                      'inline-flex size-5 shrink-0 items-center justify-center text-xs font-semibold tabular-nums transition-colors',
+                      isActive
+                        ? 'bg-ember-deep text-ember-foreground'
+                        : 'bg-surface text-ember-deep',
+                    )}
+                  >
+                    {idx + 1}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block leading-snug font-medium">{plant.name}</span>
+                    {plant.region ? (
+                      <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">
+                        {plant.region}
+                      </span>
+                    ) : null}
+                  </span>
+                </button>
+              </li>
+            )
+          })}
+        </ol>
       </div>
-    )
-  }
-
-  if (layout === 'bottom') {
-    return (
-      <div className="mt-10 space-y-8 lg:mt-14">
-        {mapPanel}
-        {listAndStatsPanel}
-      </div>
-    )
-  }
+    ) : null
 
   return (
-    <div className="mt-10 grid gap-10 lg:mt-14 lg:grid-cols-[1.25fr_1fr] lg:items-start lg:gap-12">
-      {mapPanel}
-      {listAndStatsPanel}
+    <div className="mt-10 w-full min-w-0 space-y-6 lg:mt-14 lg:space-y-8">
+      {/* Blok Atas: 4 kartu statistik full-width + highlight gelap full-width */}
+      {topStatsBlock}
+
+      {/* Blok Bawah: Peta & Daftar Pabrik selalu berdekatan, mengikuti pilihan tata letak CMS */}
+      {layout === 'top' ? (
+        <div className="flex w-full min-w-0 flex-col gap-6">
+          {plantsListCard}
+          {mapCard}
+        </div>
+      ) : layout === 'bottom' ? (
+        <div className="flex w-full min-w-0 flex-col gap-6">
+          {mapCard}
+          {plantsListCard}
+        </div>
+      ) : (
+        <div className="grid w-full min-w-0 grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch">
+          <div className={cn('min-w-0', plantsListCard ? 'lg:col-span-7' : 'lg:col-span-12')}>
+            {mapCard}
+          </div>
+          {plantsListCard ? <div className="min-w-0 lg:col-span-5">{plantsListCard}</div> : null}
+        </div>
+      )}
     </div>
   )
 }
