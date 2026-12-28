@@ -21,6 +21,7 @@ import { General } from './globals/General'
 import { Home } from './globals/Home'
 import { Industries } from './globals/Industries'
 import { Partners } from './globals/Partners'
+import { ProductsPage } from './globals/ProductsPage'
 import { Services } from './globals/Services'
 
 const filename = fileURLToPath(import.meta.url)
@@ -79,7 +80,7 @@ export default buildConfig({
       }
     : {}),
   collections: [Users, Media, ContactSubmissions, ProductCategories, Products],
-  globals: [General, Home, About, Services, Industries, Partners, Contact, Downloads],
+  globals: [General, Home, About, Services, ProductsPage, Industries, Partners, Contact, Downloads],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {

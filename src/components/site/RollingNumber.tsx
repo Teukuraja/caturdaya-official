@@ -71,7 +71,7 @@ export function RollingNumber({ value }: { value: string }) {
           if (token.kind === 'symbol') {
             return (
               <span key={`sym-${i}`} className="inline-block h-[1.15em] leading-[1.15]">
-                {token.char}
+                {token.char === ' ' ? '\u00A0' : token.char}
               </span>
             )
           }

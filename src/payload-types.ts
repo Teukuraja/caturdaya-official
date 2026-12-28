@@ -98,6 +98,7 @@ export interface Config {
     home: Home;
     about: About;
     services: Service;
+    'products-page': ProductsPage;
     industries: Industry;
     partners: Partner;
     contact: Contact;
@@ -108,6 +109,7 @@ export interface Config {
     home: HomeSelect<false> | HomeSelect<true>;
     about: AboutSelect<false> | AboutSelect<true>;
     services: ServicesSelect<false> | ServicesSelect<true>;
+    'products-page': ProductsPageSelect<false> | ProductsPageSelect<true>;
     industries: IndustriesSelect<false> | IndustriesSelect<true>;
     partners: PartnersSelect<false> | PartnersSelect<true>;
     contact: ContactSelect<false> | ContactSelect<true>;
@@ -642,6 +644,16 @@ export interface Home {
   heroImage: number | Media;
   primaryButton: string;
   secondaryButton: string;
+  /**
+   * 4 lini bisnis utama (Refractory, Grinding, Filtration and Flow, General Supply) yang tampil di Beranda dan dapat diedit atau digeser urutannya.
+   */
+  businessLines?:
+    | {
+        name: string;
+        summary?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   stats?:
     | {
         value: string;
@@ -652,6 +664,10 @@ export interface Home {
   offerEyebrow: string;
   offerTitle: string;
   offerText: string;
+  productsEyebrow?: string | null;
+  productsTitle?: string | null;
+  productsText?: string | null;
+  productsButton?: string | null;
   industriesEyebrow: string;
   industriesTitle: string;
   industriesText: string;
@@ -659,6 +675,11 @@ export interface Home {
   deliverTitle: string;
   deliverText: string;
   deliverImage: number | Media;
+  /**
+   * Isi diagram mengambil langsung dari Global Services → Alur Kerja agar cukup diedit sekali. Aktifkan atau geser posisinya melalui tab "Urutan Bagian".
+   */
+  workflowDisplayMode?: ('full' | 'summary') | null;
+  workflowButton?: string | null;
   pillarsButton: string;
   directionEyebrow: string;
   directionTitle: string;
@@ -678,6 +699,28 @@ export interface Home {
   ctaText: string;
   ctaButton: string;
   ctaImage?: (number | null) | Media;
+  /**
+   * Geser item (drag & drop) untuk mengubah posisi section atas–bawah di Beranda (/), atau matikan centang "Tampilkan" untuk menyembunyikan section tertentu.
+   */
+  sectionOrder?:
+    | {
+        sectionKey:
+          | 'hero'
+          | 'products'
+          | 'offer'
+          | 'industries'
+          | 'deliver'
+          | 'workflow'
+          | 'pillars'
+          | 'about'
+          | 'partners'
+          | 'reference'
+          | 'visionMission'
+          | 'cta';
+        enabled?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -701,6 +744,89 @@ export interface About {
   visionText: string;
   missionTitle: string;
   missionText: string;
+  journeyEyebrow?: string | null;
+  journeyTitle?: string | null;
+  journeyIntro?: string | null;
+  journeyItems?:
+    | {
+        year: string;
+        milestone: string;
+        id?: string | null;
+      }[]
+    | null;
+  journeyNote?: string | null;
+  trackRecordEyebrow?: string | null;
+  trackRecordTitle?: string | null;
+  trackRecordIntro?: string | null;
+  trackRecordStats?:
+    | {
+        value: string;
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  trackRecordMapTitle?: string | null;
+  /**
+   * Pilih "Peta SVG Interaktif" untuk peta vektor Indonesia interaktif dengan pin sinkron, atau "Gambar Peta Upload Manual" untuk memakai gambar peta unggahan.
+   */
+  trackRecordMapMode?: ('svg' | 'image') | null;
+  trackRecordLayout?: ('side' | 'bottom' | 'top') | null;
+  /**
+   * Digunakan apabila Mode Tampilan Peta disetel ke "Gambar Peta Upload Manual".
+   */
+  trackRecordMapImage?: (number | null) | Media;
+  trackRecordPlantsTitle?: string | null;
+  /**
+   * Geser urutan (drag & drop) untuk mengubah urutan & nomor pin otomatis (1, 2, 3...), atau tambah pabrik baru lengkap dengan koordinat lintang/bujur.
+   */
+  trackRecordPlants?:
+    | {
+        name: string;
+        region?: string | null;
+        note?: string | null;
+        /**
+         * Contoh: -6.484 (negatif = LS, positif = LU)
+         */
+        latitude?: number | null;
+        /**
+         * Contoh: 106.883 (BT)
+         */
+        longitude?: number | null;
+        /**
+         * Kosongkan agar nomor pin otomatis mengikuti urutan daftar (drag & drop).
+         */
+        number?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  trackRecordHighlight?: string | null;
+  clientsEyebrow?: string | null;
+  clientsTitle?: string | null;
+  clientsIntro?: string | null;
+  clientGroups?:
+    | {
+        groupName: string;
+        clients?:
+          | {
+              name: string;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  peopleEyebrow?: string | null;
+  peopleTitle?: string | null;
+  peopleIntro?: string | null;
+  peopleShifts?:
+    | {
+        label: string;
+        image?: (number | null) | Media;
+        caption?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  peopleNote?: string | null;
   whyEyebrow: string;
   whyTitle: string;
   whyItems?:
@@ -709,6 +835,16 @@ export interface About {
         image: number | Media;
         title: string;
         text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Geser item (drag & drop) untuk mengubah posisi section atas–bawah di halaman About (/about), atau matikan centang "Tampilkan" untuk menyembunyikan section tertentu.
+   */
+  sectionOrder?:
+    | {
+        sectionKey: 'overview' | 'visionMission' | 'journey' | 'trackRecord' | 'clients' | 'people' | 'whyUs' | 'cta';
+        enabled?: boolean | null;
         id?: string | null;
       }[]
     | null;
@@ -725,12 +861,123 @@ export interface Service {
   eyebrow: string;
   title: string;
   intro: string;
+  businessLinesEyebrow?: string | null;
+  businessLinesTitle?: string | null;
+  businessLinesIntro?: string | null;
+  businessLines?:
+    | {
+        title: string;
+        description: string;
+        id?: string | null;
+      }[]
+    | null;
+  techEyebrow?: string | null;
+  techTitle?: string | null;
+  techIntro?: string | null;
+  techServicesHeading?: string | null;
+  techServicesIntro?: string | null;
+  techServices?:
+    | {
+        service: string;
+        description: string;
+        id?: string | null;
+      }[]
+    | null;
+  techCoverageHeading?: string | null;
+  techCoverageIntro?: string | null;
+  techCoverage?:
+    | {
+        industry: string;
+        areas: string;
+        id?: string | null;
+      }[]
+    | null;
+  workflowEyebrow?: string | null;
+  workflowTitle?: string | null;
+  workflowIntro?: string | null;
+  workflowPhases?:
+    | {
+        phaseTitle: string;
+        durationSummary?: string | null;
+        /**
+         * Langkah berurutan dengan label durasi yang sama (mis. "Day 1") akan otomatis digabung dalam satu garis rentang durasi pada diagram.
+         */
+        steps?:
+          | {
+              icon?:
+                | (
+                    | 'factory'
+                    | 'team'
+                    | 'kiln-door'
+                    | 'jackhammer'
+                    | 'wheelbarrow'
+                    | 'robot'
+                    | 'skidsteer'
+                    | 'clipboard'
+                    | 'transfer'
+                    | 'insulation-brick'
+                    | 'main-brick'
+                    | 'inspection'
+                    | 'conveyor'
+                  )
+                | null;
+              timing?: string | null;
+              title: string;
+              hasAlternative?: boolean | null;
+              id?: string | null;
+            }[]
+          | null;
+        alternativePosition?: ('above' | 'side') | null;
+        alternativeLabel?: string | null;
+        alternativeItems?:
+          | {
+              icon?:
+                | (
+                    | 'factory'
+                    | 'team'
+                    | 'kiln-door'
+                    | 'jackhammer'
+                    | 'wheelbarrow'
+                    | 'robot'
+                    | 'skidsteer'
+                    | 'clipboard'
+                    | 'transfer'
+                    | 'insulation-brick'
+                    | 'main-brick'
+                    | 'inspection'
+                    | 'conveyor'
+                  )
+                | null;
+              title: string;
+              id?: string | null;
+            }[]
+          | null;
+        alternativeText?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  equipmentEyebrow?: string | null;
+  equipmentTitle?: string | null;
+  equipmentIntro?: string | null;
+  equipmentGroups?:
+    | {
+        groupName: string;
+        photos?:
+          | {
+              image?: (number | null) | Media;
+              caption?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
   items?:
     | {
         title: string;
         summary: string;
         text: string;
-        image: number | Media;
+        image?: (number | null) | Media;
         id?: string | null;
       }[]
     | null;
@@ -738,6 +985,66 @@ export interface Service {
     | {
         image: number | Media;
         caption: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Geser item (drag & drop) untuk mengubah posisi section atas–bawah di halaman Services (/services), atau matikan centang "Tampilkan" untuk menyembunyikan section tertentu.
+   */
+  sectionOrder?:
+    | {
+        sectionKey:
+          'businessLines' | 'technicalService' | 'workflow' | 'equipment' | 'servicesList' | 'gallery' | 'cta';
+        enabled?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "products-page".
+ */
+export interface ProductsPage {
+  id: number;
+  headerImage?: (number | null) | Media;
+  eyebrow?: string | null;
+  title?: string | null;
+  intro?: string | null;
+  allTabLabel?: string | null;
+  allEyebrow?: string | null;
+  categoryEyebrow?: string | null;
+  allTitle?: string | null;
+  inquiryLabel?: string | null;
+  brochureLabel?: string | null;
+  emptyTitle?: string | null;
+  emptyText?: string | null;
+  provenEyebrow?: string | null;
+  provenTitle?: string | null;
+  provenIntro?: string | null;
+  provenItems?:
+    | {
+        title: string;
+        highlight: string;
+        description: string;
+        images?:
+          | {
+              image?: (number | null) | Media;
+              caption?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Geser item (drag & drop) untuk mengubah posisi section atas–bawah di halaman Products (/products), atau matikan centang "Tampilkan" untuk menyembunyikan section tertentu.
+   */
+  sectionOrder?:
+    | {
+        sectionKey: 'catalog' | 'proven' | 'cta';
+        enabled?: boolean | null;
         id?: string | null;
       }[]
     | null;
@@ -754,11 +1061,125 @@ export interface Industry {
   eyebrow: string;
   title: string;
   intro: string;
+  recordEyebrow?: string | null;
+  recordTitle?: string | null;
+  recordIntro?: string | null;
+  recordColClient?: string | null;
+  recordColUnit?: string | null;
+  recordColYear?: string | null;
+  recordColWork?: string | null;
+  recordGroups?:
+    | {
+        groupName: string;
+        rows?:
+          | {
+              client: string;
+              unit: string;
+              year: string;
+              work: string;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  recordFootnote?: string | null;
+  kilnEyebrow?: string | null;
+  kilnTitle?: string | null;
+  kilnIntro?: string | null;
+  kilnCases?:
+    | {
+        title: string;
+        location?: string | null;
+        year?: string | null;
+        image?: (number | null) | Media;
+        metrics?:
+          | {
+              value: string;
+              label: string;
+              id?: string | null;
+            }[]
+          | null;
+        description: string;
+        id?: string | null;
+      }[]
+    | null;
+  kilnEmergencyLabel?: string | null;
+  kilnEmergencyText?: string | null;
+  limeEyebrow?: string | null;
+  limeTitle?: string | null;
+  limeIntro?: string | null;
+  limeLabelLocation?: string | null;
+  limeLabelPeriod?: string | null;
+  limeLabelWork?: string | null;
+  limeLabelSize?: string | null;
+  limeLabelManpower?: string | null;
+  limeCases?:
+    | {
+        title: string;
+        image?: (number | null) | Media;
+        location: string;
+        period: string;
+        work: string;
+        size: string;
+        manpower: string;
+        id?: string | null;
+      }[]
+    | null;
+  limeRecentTitle?: string | null;
+  limeRecentItems?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  grindingEyebrow?: string | null;
+  grindingTitle?: string | null;
+  grindingIntro?: string | null;
+  grindingResultHeading?: string | null;
+  grindingResultImage?: (number | null) | Media;
+  grindingResultStat?: string | null;
+  grindingResultText?: string | null;
+  grindingTeamHeading?: string | null;
+  grindingTeamImages?:
+    | {
+        image?: (number | null) | Media;
+        caption?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  grindingTeamCaption?: string | null;
+  grindingTableHeading?: string | null;
+  grindingTableColYear?: string | null;
+  grindingTableColPlant?: string | null;
+  grindingTableColQty?: string | null;
+  grindingTableRows?:
+    | {
+        year: string;
+        plant: string;
+        qty: string;
+        id?: string | null;
+      }[]
+    | null;
+  grindingTableTotalLabel?: string | null;
+  grindingTableTotalValue?: string | null;
+  grindingHighlightStat?: string | null;
+  grindingHighlightText?: string | null;
   items?:
     | {
         title: string;
         text: string;
         image: number | Media;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Geser item (drag & drop) untuk mengubah posisi section atas–bawah di halaman Projects (/projects), atau matikan centang "Tampilkan" untuk menyembunyikan section tertentu.
+   */
+  sectionOrder?:
+    | {
+        sectionKey: 'projectRecord' | 'kilnFurnace' | 'limeKiln' | 'grindingMedia' | 'sectors' | 'reference' | 'cta';
+        enabled?: boolean | null;
         id?: string | null;
       }[]
     | null;
@@ -779,9 +1200,19 @@ export interface Partner {
     | {
         name: string;
         product: string;
-        logo: number | Media;
+        logo?: (number | null) | Media;
         text: string;
-        url: string;
+        url?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Geser item (drag & drop) untuk mengubah posisi section di halaman Partners (/partners), atau matikan centang "Tampilkan" untuk menyembunyikan section tertentu.
+   */
+  sectionOrder?:
+    | {
+        sectionKey: 'partnersGrid' | 'cta';
+        enabled?: boolean | null;
         id?: string | null;
       }[]
     | null;
@@ -940,6 +1371,13 @@ export interface HomeSelect<T extends boolean = true> {
   heroImage?: T;
   primaryButton?: T;
   secondaryButton?: T;
+  businessLines?:
+    | T
+    | {
+        name?: T;
+        summary?: T;
+        id?: T;
+      };
   stats?:
     | T
     | {
@@ -950,6 +1388,10 @@ export interface HomeSelect<T extends boolean = true> {
   offerEyebrow?: T;
   offerTitle?: T;
   offerText?: T;
+  productsEyebrow?: T;
+  productsTitle?: T;
+  productsText?: T;
+  productsButton?: T;
   industriesEyebrow?: T;
   industriesTitle?: T;
   industriesText?: T;
@@ -957,6 +1399,8 @@ export interface HomeSelect<T extends boolean = true> {
   deliverTitle?: T;
   deliverText?: T;
   deliverImage?: T;
+  workflowDisplayMode?: T;
+  workflowButton?: T;
   pillarsButton?: T;
   directionEyebrow?: T;
   directionTitle?: T;
@@ -973,6 +1417,13 @@ export interface HomeSelect<T extends boolean = true> {
   ctaText?: T;
   ctaButton?: T;
   ctaImage?: T;
+  sectionOrder?:
+    | T
+    | {
+        sectionKey?: T;
+        enabled?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -996,6 +1447,71 @@ export interface AboutSelect<T extends boolean = true> {
   visionText?: T;
   missionTitle?: T;
   missionText?: T;
+  journeyEyebrow?: T;
+  journeyTitle?: T;
+  journeyIntro?: T;
+  journeyItems?:
+    | T
+    | {
+        year?: T;
+        milestone?: T;
+        id?: T;
+      };
+  journeyNote?: T;
+  trackRecordEyebrow?: T;
+  trackRecordTitle?: T;
+  trackRecordIntro?: T;
+  trackRecordStats?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        id?: T;
+      };
+  trackRecordMapTitle?: T;
+  trackRecordMapMode?: T;
+  trackRecordLayout?: T;
+  trackRecordMapImage?: T;
+  trackRecordPlantsTitle?: T;
+  trackRecordPlants?:
+    | T
+    | {
+        name?: T;
+        region?: T;
+        note?: T;
+        latitude?: T;
+        longitude?: T;
+        number?: T;
+        id?: T;
+      };
+  trackRecordHighlight?: T;
+  clientsEyebrow?: T;
+  clientsTitle?: T;
+  clientsIntro?: T;
+  clientGroups?:
+    | T
+    | {
+        groupName?: T;
+        clients?:
+          | T
+          | {
+              name?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  peopleEyebrow?: T;
+  peopleTitle?: T;
+  peopleIntro?: T;
+  peopleShifts?:
+    | T
+    | {
+        label?: T;
+        image?: T;
+        caption?: T;
+        id?: T;
+      };
+  peopleNote?: T;
   whyEyebrow?: T;
   whyTitle?: T;
   whyItems?:
@@ -1005,6 +1521,13 @@ export interface AboutSelect<T extends boolean = true> {
         image?: T;
         title?: T;
         text?: T;
+        id?: T;
+      };
+  sectionOrder?:
+    | T
+    | {
+        sectionKey?: T;
+        enabled?: T;
         id?: T;
       };
   updatedAt?: T;
@@ -1020,6 +1543,82 @@ export interface ServicesSelect<T extends boolean = true> {
   eyebrow?: T;
   title?: T;
   intro?: T;
+  businessLinesEyebrow?: T;
+  businessLinesTitle?: T;
+  businessLinesIntro?: T;
+  businessLines?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        id?: T;
+      };
+  techEyebrow?: T;
+  techTitle?: T;
+  techIntro?: T;
+  techServicesHeading?: T;
+  techServicesIntro?: T;
+  techServices?:
+    | T
+    | {
+        service?: T;
+        description?: T;
+        id?: T;
+      };
+  techCoverageHeading?: T;
+  techCoverageIntro?: T;
+  techCoverage?:
+    | T
+    | {
+        industry?: T;
+        areas?: T;
+        id?: T;
+      };
+  workflowEyebrow?: T;
+  workflowTitle?: T;
+  workflowIntro?: T;
+  workflowPhases?:
+    | T
+    | {
+        phaseTitle?: T;
+        durationSummary?: T;
+        steps?:
+          | T
+          | {
+              icon?: T;
+              timing?: T;
+              title?: T;
+              hasAlternative?: T;
+              id?: T;
+            };
+        alternativePosition?: T;
+        alternativeLabel?: T;
+        alternativeItems?:
+          | T
+          | {
+              icon?: T;
+              title?: T;
+              id?: T;
+            };
+        alternativeText?: T;
+        id?: T;
+      };
+  equipmentEyebrow?: T;
+  equipmentTitle?: T;
+  equipmentIntro?: T;
+  equipmentGroups?:
+    | T
+    | {
+        groupName?: T;
+        photos?:
+          | T
+          | {
+              image?: T;
+              caption?: T;
+              id?: T;
+            };
+        id?: T;
+      };
   items?:
     | T
     | {
@@ -1036,6 +1635,59 @@ export interface ServicesSelect<T extends boolean = true> {
         caption?: T;
         id?: T;
       };
+  sectionOrder?:
+    | T
+    | {
+        sectionKey?: T;
+        enabled?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "products-page_select".
+ */
+export interface ProductsPageSelect<T extends boolean = true> {
+  headerImage?: T;
+  eyebrow?: T;
+  title?: T;
+  intro?: T;
+  allTabLabel?: T;
+  allEyebrow?: T;
+  categoryEyebrow?: T;
+  allTitle?: T;
+  inquiryLabel?: T;
+  brochureLabel?: T;
+  emptyTitle?: T;
+  emptyText?: T;
+  provenEyebrow?: T;
+  provenTitle?: T;
+  provenIntro?: T;
+  provenItems?:
+    | T
+    | {
+        title?: T;
+        highlight?: T;
+        description?: T;
+        images?:
+          | T
+          | {
+              image?: T;
+              caption?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  sectionOrder?:
+    | T
+    | {
+        sectionKey?: T;
+        enabled?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -1049,12 +1701,123 @@ export interface IndustriesSelect<T extends boolean = true> {
   eyebrow?: T;
   title?: T;
   intro?: T;
+  recordEyebrow?: T;
+  recordTitle?: T;
+  recordIntro?: T;
+  recordColClient?: T;
+  recordColUnit?: T;
+  recordColYear?: T;
+  recordColWork?: T;
+  recordGroups?:
+    | T
+    | {
+        groupName?: T;
+        rows?:
+          | T
+          | {
+              client?: T;
+              unit?: T;
+              year?: T;
+              work?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  recordFootnote?: T;
+  kilnEyebrow?: T;
+  kilnTitle?: T;
+  kilnIntro?: T;
+  kilnCases?:
+    | T
+    | {
+        title?: T;
+        location?: T;
+        year?: T;
+        image?: T;
+        metrics?:
+          | T
+          | {
+              value?: T;
+              label?: T;
+              id?: T;
+            };
+        description?: T;
+        id?: T;
+      };
+  kilnEmergencyLabel?: T;
+  kilnEmergencyText?: T;
+  limeEyebrow?: T;
+  limeTitle?: T;
+  limeIntro?: T;
+  limeLabelLocation?: T;
+  limeLabelPeriod?: T;
+  limeLabelWork?: T;
+  limeLabelSize?: T;
+  limeLabelManpower?: T;
+  limeCases?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        location?: T;
+        period?: T;
+        work?: T;
+        size?: T;
+        manpower?: T;
+        id?: T;
+      };
+  limeRecentTitle?: T;
+  limeRecentItems?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  grindingEyebrow?: T;
+  grindingTitle?: T;
+  grindingIntro?: T;
+  grindingResultHeading?: T;
+  grindingResultImage?: T;
+  grindingResultStat?: T;
+  grindingResultText?: T;
+  grindingTeamHeading?: T;
+  grindingTeamImages?:
+    | T
+    | {
+        image?: T;
+        caption?: T;
+        id?: T;
+      };
+  grindingTeamCaption?: T;
+  grindingTableHeading?: T;
+  grindingTableColYear?: T;
+  grindingTableColPlant?: T;
+  grindingTableColQty?: T;
+  grindingTableRows?:
+    | T
+    | {
+        year?: T;
+        plant?: T;
+        qty?: T;
+        id?: T;
+      };
+  grindingTableTotalLabel?: T;
+  grindingTableTotalValue?: T;
+  grindingHighlightStat?: T;
+  grindingHighlightText?: T;
   items?:
     | T
     | {
         title?: T;
         text?: T;
         image?: T;
+        id?: T;
+      };
+  sectionOrder?:
+    | T
+    | {
+        sectionKey?: T;
+        enabled?: T;
         id?: T;
       };
   updatedAt?: T;
@@ -1078,6 +1841,13 @@ export interface PartnersSelect<T extends boolean = true> {
         logo?: T;
         text?: T;
         url?: T;
+        id?: T;
+      };
+  sectionOrder?:
+    | T
+    | {
+        sectionKey?: T;
+        enabled?: T;
         id?: T;
       };
   updatedAt?: T;

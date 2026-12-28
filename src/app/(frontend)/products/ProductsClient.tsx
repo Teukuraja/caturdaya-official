@@ -17,12 +17,25 @@ import { cn } from '@/lib/utils'
 
 const ALL_KEY = '__all__'
 
+type ProductsClientLabels = {
+  allTabLabel: string
+  allEyebrow: string
+  categoryEyebrow: string
+  allTitle: string
+  inquiryLabel: string
+  brochureLabel: string
+  emptyTitle: string
+  emptyText: string
+}
+
 export function ProductsClient({
   categories,
   products,
+  labels,
 }: {
   categories: ProductCategoryItem[]
   products: ProductItem[]
+  labels: ProductsClientLabels
 }) {
   const [selected, setSelected] = useState<string>(ALL_KEY)
 
@@ -48,7 +61,7 @@ export function ProductsClient({
       <div className="border-b border-border bg-card">
         <div
           role="tablist"
-          aria-label="Lini Produk"
+          aria-label={labels.categoryEyebrow}
           className={cn(container, 'flex flex-wrap items-center gap-2.5 py-5')}
         >
           <button
@@ -63,7 +76,7 @@ export function ProductsClient({
                 : 'border-border bg-card text-muted-foreground hover:border-foreground hover:text-foreground',
             )}
           >
-            Semua
+            {labels.allTabLabel}
           </button>
 
           {categories.map((category) => {
@@ -93,9 +106,9 @@ export function ProductsClient({
       <section className={cn('bg-surface', sectionSpace)}>
         <div className={container}>
           <div>
-            <Eyebrow>{isAll ? 'ALL PRODUCTS' : 'PRODUCT LINE'}</Eyebrow>
+            <Eyebrow>{isAll ? labels.allEyebrow : labels.categoryEyebrow}</Eyebrow>
             <h2 className="title-section mt-5 max-w-3xl text-balance">
-              {isAll ? 'All Industrial Products' : selectedCategory?.name}
+              {isAll ? labels.allTitle : selectedCategory?.name}
             </h2>
             {selectedCategory?.description ? (
               <p className="copy-lead mt-4 max-w-2xl text-muted-foreground">
@@ -112,19 +125,15 @@ export function ProductsClient({
               <span className="mx-auto inline-flex size-12 items-center justify-center border border-border bg-surface text-ember-deep">
                 <Package aria-hidden className="size-5" strokeWidth={1.6} />
               </span>
-              <h3 className="title-card mt-5">
-                {isAll
-                  ? 'Belum ada produk yang tersedia'
-                  : `Belum ada produk di lini ${selectedCategory?.name ?? ''}`}
-              </h3>
-              <p className="copy-card mx-auto mt-3 max-w-md text-muted-foreground">
-                {isAll
-                  ? 'Katalog produk sedang diperbarui. Hubungi tim kami untuk informasi dan penawaran produk industri.'
-                  : 'Silakan pilih lini produk lain atau hubungi tim kami untuk kebutuhan spesifikasi produk Anda.'}
-              </p>
+              <h3 className="title-card mt-5">{labels.emptyTitle}</h3>
+              {labels.emptyText ? (
+                <p className="copy-card mx-auto mt-3 max-w-md text-muted-foreground">
+                  {labels.emptyText}
+                </p>
+              ) : null}
               <div className="mt-7">
                 <Link href="/contact" className={buttonEmber}>
-                  Inquiry <Arrow />
+                  {labels.inquiryLabel} <Arrow />
                 </Link>
               </div>
             </div>
@@ -181,7 +190,7 @@ export function ProductsClient({
 
                       <div className="mt-auto flex flex-wrap items-center gap-3 pt-7">
                         <Link href="/contact" className={cn(buttonEmber, 'min-h-11 px-5')}>
-                          Inquiry <Arrow />
+                          {labels.inquiryLabel} <Arrow />
                         </Link>
                         {product.brochure ? (
                           <a
@@ -191,7 +200,7 @@ export function ProductsClient({
                             className={cn(buttonOutline, 'min-h-11 px-5')}
                           >
                             <FileDown aria-hidden className="size-4 shrink-0" />
-                            Brosur PDF
+                            {labels.brochureLabel}
                           </a>
                         ) : null}
                       </div>

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import React from 'react'
 
 import { Reveal } from '@/components/site/Reveal'
 import {
@@ -10,67 +11,67 @@ import {
   sectionSpace,
   textLink,
 } from '@/components/site/parts'
-import { getContent } from '@/lib/content'
+import { getContent, type PartnersSectionKey } from '@/lib/content'
 import { cn } from '@/lib/utils'
 
-const title = 'Partners & Industrial Products | PT Caturdaya Gema Industri'
-const description =
-  'Industrial product general trading with renowned principals: Polychem Indonesia, Longwear, Lechler and Xoptix.'
-
-export const metadata: Metadata = {
-  title,
-  description,
-  openGraph: {
+export async function generateMetadata(): Promise<Metadata> {
+  const { partners, general } = await getContent()
+  const title = `${partners.eyebrow || general.navPartners} | ${general.companyName}`
+  const description = partners.intro || partners.title || general.footerNote
+  return {
     title,
     description,
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-  },
+    openGraph: {
+      title,
+      description,
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+    },
+  }
 }
 
 export default async function PartnersPage() {
   const { partners, home, general } = await getContent()
 
-  return (
-    <>
-      <PageHero
-        eyebrow={partners.eyebrow}
-        title={partners.title}
-        intro={partners.intro}
-        image={partners.headerImage}
-      />
-
-      <section className={cn('bg-background', sectionSpace)}>
+  const sections: Record<PartnersSectionKey, () => React.ReactNode> = {
+    partnersGrid: () => (
+      <section key="partnersGrid" className={cn('bg-background', sectionSpace)}>
         <ul className={cn(container, 'grid gap-6 md:grid-cols-2')}>
           {partners.items.map((p, i) => (
             <li key={p.name}>
               <Reveal
                 delay={(i % 2) * 90}
-                className="flex h-full flex-col border border-border bg-card"
+                className={cn(
+                  'flex h-full flex-col border border-border bg-card',
+                  !p.logo && 'border-t-2 border-t-ember',
+                )}
               >
-                <div className="flex h-36 items-center justify-center border-b border-border p-8 sm:h-44">
-                  {p.logo ? (
+                {p.logo ? (
+                  <div className="flex h-28 items-center justify-center border-b border-border bg-card px-8 py-6 sm:h-32">
                     <img
                       src={p.logo}
                       alt={p.name}
                       loading="lazy"
-                      className="max-h-full w-auto max-w-[70%] object-contain"
+                      className="max-h-14 w-auto max-w-[72%] object-contain sm:max-h-16"
                     />
-                  ) : (
-                    <span className="text-sm font-semibold text-foreground">{p.name}</span>
-                  )}
-                </div>
+                  </div>
+                ) : null}
                 <div className="flex flex-1 flex-col p-6 sm:p-8">
-                  <Eyebrow>{p.product}</Eyebrow>
+                  <div className="flex items-baseline justify-between gap-4">
+                    <Eyebrow>{p.product}</Eyebrow>
+                    <span className="shrink-0 text-xs font-semibold text-muted-foreground tabular-nums">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                  </div>
                   <h2 className="title-card mt-4">{p.name}</h2>
                   <p className="copy-card mt-4 text-muted-foreground">{p.text}</p>
                   {p.url ? (
                     <a
                       href={p.url}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className={cn(textLink, 'mt-auto pt-7')}
                     >
                       {general.detailLabel} <Arrow />
@@ -82,8 +83,23 @@ export default async function PartnersPage() {
           ))}
         </ul>
       </section>
+    ),
 
-      <CtaBand home={home} />
+    cta: () => <CtaBand key="cta" home={home} />,
+  }
+
+  return (
+    <>
+      <PageHero
+        eyebrow={partners.eyebrow}
+        title={partners.title}
+        intro={partners.intro}
+        image={partners.headerImage}
+      />
+
+      {partners.sectionOrder
+        .filter((item) => item.enabled)
+        .map((item) => sections[item.sectionKey]?.() ?? null)}
     </>
   )
 }

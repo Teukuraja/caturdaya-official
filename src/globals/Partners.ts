@@ -4,10 +4,14 @@ import {
   globalAccess,
   globalHooks,
   globalLivePreview,
-  mediaField,
   textareaField,
   textField,
 } from './shared'
+
+const PARTNERS_SECTION_OPTIONS = [
+  { label: 'Daftar Prinsipal & Mitra', value: 'partnersGrid' },
+  { label: 'Banner Ajakan Kontak (CTA)', value: 'cta' },
+]
 
 export const Partners: GlobalConfig = {
   slug: 'partners',
@@ -48,9 +52,51 @@ export const Partners: GlobalConfig = {
               fields: [
                 textField('name', 'Nama'),
                 textField('product', 'Produk'),
-                mediaField('logo', 'Logo'),
+                {
+                  name: 'logo',
+                  label: 'Logo (opsional — kosongkan untuk menyembunyikan slot logo)',
+                  type: 'upload',
+                  relationTo: 'media',
+                  required: false,
+                },
                 textareaField('text', 'Teks'),
-                textField('url', 'Tautan website'),
+                {
+                  name: 'url',
+                  label: 'Tautan website (opsional)',
+                  type: 'text',
+                  required: false,
+                  maxLength: 5000,
+                },
+              ],
+            },
+          ],
+        },
+        {
+          label: 'Urutan Bagian',
+          fields: [
+            {
+              name: 'sectionOrder',
+              label: 'Urutan & Visibilitas Bagian Partners',
+              type: 'array',
+              maxRows: 10,
+              admin: {
+                description:
+                  'Geser item (drag & drop) untuk mengubah posisi section di halaman Partners (/partners), atau matikan centang "Tampilkan" untuk menyembunyikan section tertentu.',
+              },
+              fields: [
+                {
+                  name: 'sectionKey',
+                  label: 'Bagian halaman',
+                  type: 'select',
+                  required: true,
+                  options: PARTNERS_SECTION_OPTIONS,
+                },
+                {
+                  name: 'enabled',
+                  label: 'Tampilkan',
+                  type: 'checkbox',
+                  defaultValue: true,
+                },
               ],
             },
           ],

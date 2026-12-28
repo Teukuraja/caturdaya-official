@@ -15,21 +15,22 @@ import { getContent } from '@/lib/content'
 import { cn } from '@/lib/utils'
 import { ContactForm } from './ContactForm'
 
-const title = 'Contact Us | PT Caturdaya Gema Industri'
-const description =
-  "Contact PT Caturdaya Gema Industri's head office in Tebet, Jakarta Selatan: info@caturdaya.co.id, 021-8379-4528."
-
-export const metadata: Metadata = {
-  title,
-  description,
-  openGraph: {
+export async function generateMetadata(): Promise<Metadata> {
+  const { contact, general } = await getContent()
+  const title = `${contact.eyebrow || general.navContact} | ${general.companyName}`
+  const description = `${contact.intro} ${contact.email}, ${contact.phone}`.trim()
+  return {
     title,
     description,
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-  },
+    openGraph: {
+      title,
+      description,
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+    },
+  }
 }
 
 export default async function ContactPage({
@@ -112,7 +113,12 @@ export default async function ContactPage({
         <section className={cn('border-t border-border bg-background', sectionSpace)}>
           <div className={container}>
             <SectionHead eyebrow={contact.locationsEyebrow} title={contact.locationsTitle} />
-            <ul className="mt-10 grid gap-5 md:grid-cols-2 lg:mt-14 lg:grid-cols-3">
+            <ul
+              className={cn(
+                'mt-10 grid gap-5 md:grid-cols-2 lg:mt-14',
+                contact.locations.length > 2 && 'lg:grid-cols-3',
+              )}
+            >
               {contact.locations.map((place, i) => (
                 <li key={`${place.name}-${i}`}>
                   <Reveal
