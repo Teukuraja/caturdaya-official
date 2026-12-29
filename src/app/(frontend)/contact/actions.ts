@@ -7,7 +7,6 @@ import { contactSchema, type ContactFormInput } from '@/lib/contact-schema'
 import config from '@/payload.config'
 
 const COMPANY_NAME = 'PT Caturdaya Gema Industri'
-const COMPANY_TAGLINE = 'Integrated Technical Industrial Supplies'
 const DEFAULT_FROM_EMAIL = `${COMPANY_NAME} <onboarding@resend.dev>`
 const LOGO_PATH = '/api/media/file/caturdaya-logo.png'
 const ADMIN_SUBMISSIONS_PATH = '/admin/collections/contact-submissions'
@@ -140,7 +139,7 @@ function buildHtmlEmail(params: EmailTemplateParams): string {
   const email = escapeHtml(params.email)
   const phoneDisplay = escapeHtml(params.phone || '-')
   const telHref = params.phone ? escapeHtml(`tel:${params.phone.replace(/[^0-9+]/g, '')}`) : ''
-  const company = escapeHtml(params.company || '-')
+  const companyDisplay = escapeHtml(params.company || '-')
   const subject = escapeHtml(params.subject)
   const messageHtml = escapeHtml(params.message).replace(/\r?\n/g, '<br />')
   const sentAtWib = escapeHtml(params.sentAtWib)
@@ -150,125 +149,127 @@ function buildHtmlEmail(params: EmailTemplateParams): string {
   const whatsappHref = params.whatsappUrl ? escapeHtml(params.whatsappUrl) : null
   const adminHref = params.adminSubmissionsUrl ? escapeHtml(params.adminSubmissionsUrl) : null
 
-  const brandBlock = params.logoUrl
-    ? `<table role="presentation" cellspacing="0" cellpadding="0" style="margin-bottom:16px;">
-        <tr>
-          <td style="background-color:#ffffff;padding:6px 12px;border-radius:2px;">
-            <img src="${escapeHtml(params.logoUrl)}" alt="${escapeHtml(COMPANY_NAME)}" height="28" style="display:block;height:28px;width:auto;border:0;" />
-          </td>
-        </tr>
-        <tr>
-          <td style="padding-top:8px;font-size:12px;font-weight:600;letter-spacing:0.04em;color:#e2e8f0;">
-            ${escapeHtml(COMPANY_NAME)}
-          </td>
-        </tr>
-      </table>`
-    : `<div style="margin-bottom:16px;">
-        <p style="margin:0;font-size:15px;font-weight:700;letter-spacing:0.01em;color:#ffffff;">
-          ${escapeHtml(COMPANY_NAME)}
-        </p>
-        <p style="margin:2px 0 0;font-size:11px;letter-spacing:0.06em;color:#94a3b8;">
-          ${escapeHtml(COMPANY_TAGLINE)}
-        </p>
-      </div>`
+  const rightBrandCell = params.logoUrl
+    ? `<img src="${escapeHtml(params.logoUrl)}" alt="${escapeHtml(COMPANY_NAME)}" height="34" style="display:block;height:34px;width:auto;margin-left:auto;border:0;" />`
+    : `<span style="display:inline-block;font-size:13px;font-weight:700;letter-spacing:0.01em;color:#0B1221;line-height:1.35;text-align:right;">${escapeHtml(COMPANY_NAME)}</span>`
 
   const phoneCell = params.phone
-    ? `<a href="${telHref}" style="color:#0f172a;text-decoration:none;">${phoneDisplay}</a>`
-    : `<span style="color:#94a3b8;">-</span>`
+    ? `<a href="${telHref}" style="color:#0F172A;text-decoration:none;">${phoneDisplay}</a>`
+    : `<span style="color:#94A3B8;">-</span>`
+
+  const companyCell = params.company
+    ? companyDisplay
+    : `<span style="color:#94A3B8;">-</span>`
 
   const whatsappButton = whatsappHref
     ? `<td style="padding-left:10px;">
-        <a href="${whatsappHref}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:11px 18px;background-color:#15803d;color:#ffffff;font-size:13px;font-weight:600;text-decoration:none;border-radius:2px;">
-          Chat via WhatsApp
-        </a>
+        <a href="${whatsappHref}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:10px 18px;background-color:#FFFFFF;border:1px solid #CBD5E1;color:#0B1221;font-size:13px;font-weight:600;text-decoration:none;border-radius:6px;line-height:1.2;">Chat via WhatsApp</a>
       </td>`
     : ''
 
   const adminFooterLink = adminHref
-    ? `<td align="right" style="vertical-align:middle;">
-        <a href="${adminHref}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:7px 12px;border:1px solid #cbd5e1;background-color:#ffffff;color:#1e293b;font-size:12px;font-weight:600;text-decoration:none;border-radius:2px;">
-          Open in Payload CMS &rarr;
-        </a>
+    ? `<td align="right" valign="middle">
+        <a href="${adminHref}" target="_blank" rel="noopener noreferrer" style="font-size:12px;font-weight:500;color:#1D4ED8;text-decoration:underline;">View in Payload CMS</a>
       </td>`
     : ''
 
   return `<!doctype html>
 <html lang="en">
-  <body style="margin:0;padding:24px 12px;background-color:#f1f5f9;font-family:Inter,Arial,Helvetica,sans-serif;color:#0f172a;line-height:1.6;">
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:640px;margin:0 auto;background-color:#ffffff;border:1px solid #e2e8f0;">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+  </head>
+  <body style="margin:0;padding:0;background-color:#F4F6F9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Arial,Helvetica,sans-serif;color:#0F172A;-webkit-font-smoothing:antialiased;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#F4F6F9" style="background-color:#F4F6F9;">
       <tr>
-        <td style="background-color:#0f172a;padding:24px 28px 22px;border-bottom:3px solid #1d4ed8;">
-          ${brandBlock}
-          <span style="display:inline-block;padding:4px 10px;background-color:#1d4ed8;color:#ffffff;font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;border-radius:2px;">
-            ${topic}
-          </span>
-          <h1 style="margin:12px 0 0;font-size:22px;font-weight:600;letter-spacing:-0.01em;color:#f8fafc;">
-            New Website Enquiry
-          </h1>
-        </td>
-      </tr>
+        <td align="center" style="padding:32px 16px;">
+          <!--[if mso]><table role="presentation" align="center" width="600" cellspacing="0" cellpadding="0" border="0"><tr><td><![endif]-->
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#FFFFFF" style="max-width:600px;margin:0 auto;background-color:#FFFFFF;border:1px solid #E2E8F0;border-radius:8px;overflow:hidden;border-collapse:separate;border-spacing:0;">
+            <tr>
+              <td height="4" bgcolor="#0B1221" style="height:4px;line-height:4px;font-size:4px;background-color:#0B1221;">&nbsp;</td>
+            </tr>
 
-      <tr>
-        <td style="padding:26px 28px 24px;">
-          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;font-size:14px;">
             <tr>
-              <td style="padding:10px 12px 10px 0;width:120px;color:#64748b;font-weight:600;vertical-align:top;border-bottom:1px solid #e2e8f0;">Topic</td>
-              <td style="padding:10px 0;color:#0f172a;font-weight:600;border-bottom:1px solid #e2e8f0;">${topic}</td>
-            </tr>
-            <tr>
-              <td style="padding:10px 12px 10px 0;color:#64748b;font-weight:600;vertical-align:top;border-bottom:1px solid #e2e8f0;">Name</td>
-              <td style="padding:10px 0;color:#0f172a;border-bottom:1px solid #e2e8f0;">${name}</td>
-            </tr>
-            <tr>
-              <td style="padding:10px 12px 10px 0;color:#64748b;font-weight:600;vertical-align:top;border-bottom:1px solid #e2e8f0;">Email</td>
-              <td style="padding:10px 0;color:#0f172a;border-bottom:1px solid #e2e8f0;">
-                <a href="mailto:${email}" style="color:#1d4ed8;text-decoration:none;">${email}</a>
+              <td style="padding:28px 32px 20px;border-bottom:1px solid #E2E8F0;background-color:#FFFFFF;">
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                  <tr>
+                    <td align="left" valign="middle" style="padding-right:16px;">
+                      <span style="display:inline-block;padding:4px 10px;background-color:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE;font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;border-radius:4px;line-height:1.2;">${topic}</span>
+                      <h1 style="margin:8px 0 0;font-size:20px;font-weight:700;letter-spacing:-0.01em;color:#0F172A;line-height:1.3;">New Website Enquiry</h1>
+                    </td>
+                    <td align="right" valign="middle">
+                      ${rightBrandCell}
+                    </td>
+                  </tr>
+                </table>
               </td>
             </tr>
-            <tr>
-              <td style="padding:10px 12px 10px 0;color:#64748b;font-weight:600;vertical-align:top;border-bottom:1px solid #e2e8f0;">Phone</td>
-              <td style="padding:10px 0;color:#0f172a;border-bottom:1px solid #e2e8f0;">${phoneCell}</td>
-            </tr>
-            <tr>
-              <td style="padding:10px 12px 10px 0;color:#64748b;font-weight:600;vertical-align:top;border-bottom:1px solid #e2e8f0;">Company</td>
-              <td style="padding:10px 0;color:#0f172a;border-bottom:1px solid #e2e8f0;">${company}</td>
-            </tr>
-            <tr>
-              <td style="padding:10px 12px 10px 0;color:#64748b;font-weight:600;vertical-align:top;">Subject</td>
-              <td style="padding:10px 0;color:#0f172a;font-weight:600;">${subject}</td>
-            </tr>
-          </table>
 
-          <div style="margin-top:22px;padding:18px 20px;background-color:#f8fafc;border:1px solid #e2e8f0;border-left:3px solid #1d4ed8;">
-            <p style="margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#475569;">
-              Message
-            </p>
-            <p style="margin:0;font-size:14px;color:#0f172a;white-space:pre-wrap;">${messageHtml}</p>
-          </div>
-
-          <table role="presentation" cellspacing="0" cellpadding="0" style="margin-top:24px;">
             <tr>
-              <td>
-                <a href="${replyHref}" style="display:inline-block;padding:11px 18px;background-color:#1d4ed8;color:#ffffff;font-size:13px;font-weight:600;text-decoration:none;border-radius:2px;">
-                  Reply via Email
-                </a>
+              <td style="padding:24px 32px 28px;background-color:#FFFFFF;">
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse;">
+                  <tr>
+                    <td style="padding:10px 16px 10px 0;width:110px;font-size:13px;font-weight:500;color:#64748B;vertical-align:top;border-bottom:1px solid #F1F5F9;">Topic</td>
+                    <td style="padding:10px 0;font-size:14px;font-weight:600;color:#0F172A;vertical-align:top;border-bottom:1px solid #F1F5F9;">${topic}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:10px 16px 10px 0;font-size:13px;font-weight:500;color:#64748B;vertical-align:top;border-bottom:1px solid #F1F5F9;">Name</td>
+                    <td style="padding:10px 0;font-size:14px;font-weight:500;color:#0F172A;vertical-align:top;border-bottom:1px solid #F1F5F9;">${name}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:10px 16px 10px 0;font-size:13px;font-weight:500;color:#64748B;vertical-align:top;border-bottom:1px solid #F1F5F9;">Email</td>
+                    <td style="padding:10px 0;font-size:14px;color:#0F172A;vertical-align:top;border-bottom:1px solid #F1F5F9;">
+                      <a href="mailto:${email}" style="color:#1D4ED8;text-decoration:none;font-weight:500;">${email}</a>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="padding:10px 16px 10px 0;font-size:13px;font-weight:500;color:#64748B;vertical-align:top;border-bottom:1px solid #F1F5F9;">Phone</td>
+                    <td style="padding:10px 0;font-size:14px;color:#0F172A;vertical-align:top;border-bottom:1px solid #F1F5F9;">${phoneCell}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:10px 16px 10px 0;font-size:13px;font-weight:500;color:#64748B;vertical-align:top;border-bottom:1px solid #F1F5F9;">Company</td>
+                    <td style="padding:10px 0;font-size:14px;color:#0F172A;vertical-align:top;border-bottom:1px solid #F1F5F9;">${companyCell}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:10px 16px 10px 0;font-size:13px;font-weight:500;color:#64748B;vertical-align:top;">Subject</td>
+                    <td style="padding:10px 0;font-size:14px;font-weight:600;color:#0F172A;vertical-align:top;">${subject}</td>
+                  </tr>
+                </table>
+
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:20px;">
+                  <tr>
+                    <td style="padding:16px 18px;background-color:#F8FAFC;border:1px solid #E2E8F0;border-radius:6px;">
+                      <p style="margin:0 0 8px;font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#64748B;">Message</p>
+                      <p style="margin:0;font-size:14px;line-height:1.65;color:#0F172A;white-space:pre-line;">${messageHtml}</p>
+                    </td>
+                  </tr>
+                </table>
+
+                <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin-top:24px;">
+                  <tr>
+                    <td>
+                      <a href="${replyHref}" style="display:inline-block;padding:10px 18px;background-color:#0B1221;border:1px solid #0B1221;color:#FFFFFF;font-size:13px;font-weight:600;text-decoration:none;border-radius:6px;line-height:1.2;">Reply via Email</a>
+                    </td>
+                    ${whatsappButton}
+                  </tr>
+                </table>
               </td>
-              ${whatsappButton}
             </tr>
-          </table>
-        </td>
-      </tr>
 
-      <tr>
-        <td style="padding:16px 28px;background-color:#f8fafc;border-top:1px solid #e2e8f0;">
-          <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
             <tr>
-              <td style="font-size:12px;color:#64748b;vertical-align:middle;">
-                Received: <strong style="color:#334155;">${sentAtWib}</strong>
+              <td style="padding:16px 32px;background-color:#F8FAFC;border-top:1px solid #E2E8F0;">
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                  <tr>
+                    <td align="left" valign="middle" style="font-size:12px;color:#64748B;">
+                      Received <span style="color:#334155;font-weight:500;">${sentAtWib}</span>
+                    </td>
+                    ${adminFooterLink}
+                  </tr>
+                </table>
               </td>
-              ${adminFooterLink}
             </tr>
           </table>
+          <!--[if mso]></td></tr></table><![endif]-->
         </td>
       </tr>
     </table>

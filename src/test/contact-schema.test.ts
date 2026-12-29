@@ -114,14 +114,32 @@ describe('sendContactMessage server action, honeypot & Resend integration', () =
     expect(sent.replyTo).toBe('budi@example.com')
     expect(sent.subject).toBe('[Refractory Services] New Enquiry from Budi (PT Semen Nusantara)')
 
-    // Branded HTML checks: HTTPS logo, brand identity, buttons, WhatsApp normalization, WIB, CMS link
-    expect(sent.html).toContain('PT Caturdaya Gema Industri')
+    // Minimalist B2B HTML checks: card structure, 4px navy accent bar, 2-column header, no flexbox
+    expect(sent.html).not.toContain('display:flex')
+    expect(sent.html).not.toContain('display: flex')
+    expect(sent.html).toContain('background-color:#F4F6F9')
+    expect(sent.html).toContain('max-width:600px')
+    expect(sent.html).toContain('height:4px;line-height:4px;font-size:4px;background-color:#0B1221')
     expect(sent.html).toContain(
-      'https://caturdaya-official.vercel.app/api/media/file/caturdaya-logo.png',
+      'background-color:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE',
     )
+    expect(sent.html).toContain('New Website Enquiry')
+
+    // Direct logo on white header (height:34px, no wrapper box, no repeated company text beneath logo)
+    expect(sent.html).toContain(
+      '<img src="https://caturdaya-official.vercel.app/api/media/file/caturdaya-logo.png" alt="PT Caturdaya Gema Industri" height="34" style="display:block;height:34px;width:auto;margin-left:auto;border:0;" />',
+    )
+    expect(sent.html.match(/PT Caturdaya Gema Industri/g)?.length).toBe(1)
+
+    // Message box, primary navy Reply button, outline WhatsApp button, WIB time & clean CMS text link
+    expect(sent.html).toContain('white-space:pre-line')
+    expect(sent.html).toContain('line-height:1.65')
+    expect(sent.html).toContain('background-color:#F8FAFC;border:1px solid #E2E8F0;border-radius:6px')
     expect(sent.html).toContain('Reply via Email')
+    expect(sent.html).toContain('background-color:#0B1221;border:1px solid #0B1221;color:#FFFFFF')
     expect(sent.html).toContain('mailto:budi@example.com?subject=Re%3A%20Kiln%20shutdown')
     expect(sent.html).toContain('Chat via WhatsApp')
+    expect(sent.html).toContain('background-color:#FFFFFF;border:1px solid #CBD5E1;color:#0B1221')
     expect(sent.html).toContain('https://wa.me/6281234567890')
     expect(sent.html).toContain('WIB')
     expect(sent.html).toContain(
@@ -136,7 +154,7 @@ describe('sendContactMessage server action, honeypot & Resend integration', () =
     )
   })
 
-  it('uses text-only header (no broken img) on localhost, omits WhatsApp when phone is empty, and falls back to Global Contact email', async () => {
+  it('uses right-aligned navy text fallback (no broken img) on localhost, omits WhatsApp when phone is empty, and falls back to Global Contact email', async () => {
     delete process.env.CONTACT_TO_EMAIL
     process.env.NEXT_PUBLIC_SERVER_URL = 'http://localhost:3000'
 
@@ -165,7 +183,7 @@ describe('sendContactMessage server action, honeypot & Resend integration', () =
     expect(sent.replyTo).toBe('budi@example.com')
     expect(sent.subject).toBe('[General] New Enquiry from Budi')
     expect(sent.html).not.toContain('<img')
-    expect(sent.html).toContain('PT Caturdaya Gema Industri')
+    expect(sent.html).toContain('color:#0B1221;line-height:1.35;text-align:right;">PT Caturdaya Gema Industri</span>')
     expect(sent.html).not.toContain('Chat via WhatsApp')
     expect(sent.html).toContain('http://localhost:3000/admin/collections/contact-submissions')
     expect(sent.text).not.toContain('Chat via WhatsApp')
