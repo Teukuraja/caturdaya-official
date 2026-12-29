@@ -10,7 +10,15 @@ import { DialogOverlay, DialogPortal, DialogTitle } from '@/components/ui/dialog
 import type { SiteContent } from '@/lib/content'
 import { cn } from '@/lib/utils'
 
-type Path = '/' | '/about' | '/services' | '/projects' | '/partners' | '/contact' | '/downloads'
+type Path =
+  | '/'
+  | '/about'
+  | '/services'
+  | '/products'
+  | '/projects'
+  | '/partners'
+  | '/contact'
+  | '/downloads'
 type Entry = { to: Path; title: string; text: string }
 
 const hintKey =
@@ -45,6 +53,11 @@ export function SiteSearch({
       { to: '/', title: general.navHome, text: general.searchHomeText },
       { to: '/about', title: general.navAbout, text: general.searchAboutText },
       { to: '/services', title: general.navServices, text: general.searchServicesText },
+      {
+        to: '/products',
+        title: general.navProducts,
+        text: `${general.navProducts} — Refractory, grinding media, filtration and general supply.`,
+      },
       { to: '/projects', title: general.navProjects, text: general.searchProjectsText },
       { to: '/partners', title: general.navPartners, text: general.searchPartnersText },
       { to: '/contact', title: general.navContact, text: general.searchContactText },
@@ -86,6 +99,7 @@ export function SiteSearch({
   }, [active])
 
   function onKeyDown(e: KeyboardEvent<HTMLInputElement>) {
+    if (!e.key) return
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault()
       if (results.length === 0) return

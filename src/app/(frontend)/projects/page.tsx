@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import React from 'react'
 
 import { Reveal } from '@/components/site/Reveal'
+import { RollingNumber } from '@/components/site/RollingNumber'
 import {
   container,
   CtaBand,
@@ -137,19 +138,21 @@ export default async function ProjectsPage() {
                   ) : null}
 
                   <div className="flex flex-1 flex-col p-6">
-                    {item.location || item.year ? (
-                      <Eyebrow>
-                        {[item.location, item.year].filter(Boolean).join(' · ')}
-                      </Eyebrow>
-                    ) : null}
-                    <h3 className="title-card mt-3 text-balance">{item.title}</h3>
+                    <div className="min-h-[1rem]">
+                      {item.location || item.year ? (
+                        <Eyebrow>
+                          {[item.location, item.year].filter(Boolean).join(' · ')}
+                        </Eyebrow>
+                      ) : null}
+                    </div>
+                    <h3 className="title-card mt-3 text-balance lg:min-h-[2.7em]">{item.title}</h3>
 
                     {item.metrics.length > 0 ? (
-                      <dl className="mt-5 grid grid-cols-3 gap-3 border-y border-border py-4">
+                      <dl className="mt-5 grid grid-cols-3 gap-2 border-y border-border py-4 sm:gap-3">
                         {item.metrics.map((metric, mIdx) => (
                           <div key={`${metric.label}-${mIdx}`} className="min-w-0">
-                            <dd className="text-lg font-semibold tracking-[-0.02em] text-ember-deep sm:text-xl">
-                              {metric.value}
+                            <dd className="whitespace-nowrap text-base font-semibold tracking-[-0.02em] text-ember-deep tabular-nums sm:text-lg xl:text-xl">
+                              <RollingNumber value={metric.value} />
                             </dd>
                             <dt className="mt-0.5 text-xs leading-snug text-muted-foreground">
                               {metric.label}
@@ -299,8 +302,8 @@ export default async function ProjectsPage() {
                 ) : null}
                 <div className="flex flex-1 flex-col p-6">
                   {industries.grindingResultStat ? (
-                    <p className="text-3xl font-semibold tracking-[-0.02em] text-ember-deep sm:text-4xl">
-                      {industries.grindingResultStat}
+                    <p className="text-3xl font-semibold tracking-[-0.02em] text-ember-deep tabular-nums sm:text-4xl">
+                      <RollingNumber value={industries.grindingResultStat} />
                     </p>
                   ) : null}
                   {industries.grindingResultText ? (
@@ -396,8 +399,8 @@ export default async function ProjectsPage() {
 
                 {industries.grindingHighlightStat ? (
                   <div className="flex flex-1 flex-col justify-center border border-border bg-ink p-6 text-ink-foreground sm:p-8">
-                    <p className="text-4xl font-semibold tracking-[-0.02em] text-ember-glow">
-                      {industries.grindingHighlightStat}
+                    <p className="text-4xl font-semibold tracking-[-0.02em] text-ember-glow tabular-nums">
+                      <RollingNumber value={industries.grindingHighlightStat} />
                     </p>
                     {industries.grindingHighlightText ? (
                       <p className="copy-card mt-2 text-ink-foreground/85">

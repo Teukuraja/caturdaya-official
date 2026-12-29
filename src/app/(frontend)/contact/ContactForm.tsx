@@ -7,7 +7,7 @@ import type { SiteContent } from '@/lib/content'
 import { cn } from '@/lib/utils'
 import { sendContactMessage } from './actions'
 
-const EMPTY = { name: '', email: '', company: '', subject: '', message: '', trap: '' }
+const EMPTY = { name: '', email: '', phone: '', company: '', subject: '', message: '', trap: '' }
 const fieldLabel = 'eyebrow block text-muted-foreground'
 const fieldInput =
   'mt-3 block w-full border border-border bg-card px-4 text-base text-foreground transition-colors focus-visible:border-ember-deep focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ember/40'
@@ -67,7 +67,7 @@ export function ContactForm({
   }
 
   return (
-    <form onSubmit={submit} className="mt-10 space-y-7">
+    <form onSubmit={submit} className="relative mt-10 space-y-7">
       <div>
         <label htmlFor={`${id}-name`} className={fieldLabel}>
           {contact.nameLabel} *
@@ -82,21 +82,39 @@ export function ContactForm({
           className={cn(fieldInput, 'h-12')}
         />
       </div>
-      <div>
-        <label htmlFor={`${id}-email`} className={fieldLabel}>
-          {contact.emailFieldLabel} *
-        </label>
-        <input
-          id={`${id}-email`}
-          type="email"
-          required
-          maxLength={200}
-          autoComplete="email"
-          value={form.email}
-          onChange={set('email')}
-          className={cn(fieldInput, 'h-12')}
-        />
+
+      <div className="grid gap-7 sm:grid-cols-2">
+        <div>
+          <label htmlFor={`${id}-email`} className={fieldLabel}>
+            {contact.emailFieldLabel} *
+          </label>
+          <input
+            id={`${id}-email`}
+            type="email"
+            required
+            maxLength={200}
+            autoComplete="email"
+            value={form.email}
+            onChange={set('email')}
+            className={cn(fieldInput, 'h-12')}
+          />
+        </div>
+        <div>
+          <label htmlFor={`${id}-phone`} className={fieldLabel}>
+            {contact.phoneLabel}
+          </label>
+          <input
+            id={`${id}-phone`}
+            type="tel"
+            maxLength={40}
+            autoComplete="tel"
+            value={form.phone}
+            onChange={set('phone')}
+            className={cn(fieldInput, 'h-12')}
+          />
+        </div>
       </div>
+
       <div>
         <label htmlFor={`${id}-company`} className={fieldLabel}>
           {contact.companyLabel}
@@ -110,6 +128,7 @@ export function ContactForm({
           className={cn(fieldInput, 'h-12')}
         />
       </div>
+
       <div>
         <label htmlFor={`${id}-subject`} className={fieldLabel}>
           {contact.subjectLabel} *
@@ -123,6 +142,7 @@ export function ContactForm({
           className={cn(fieldInput, 'h-12')}
         />
       </div>
+
       <div>
         <label htmlFor={`${id}-message`} className={fieldLabel}>
           {contact.messageLabel} *
@@ -137,22 +157,30 @@ export function ContactForm({
           className={cn(fieldInput, 'py-3')}
         />
       </div>
-      {/* Left empty by people; filled by automated senders. */}
-      <div aria-hidden className="hidden">
+
+      {/* Honeypot anti-spam field: hidden from humans & assistive tech; filled by automated bots. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden opacity-0"
+      >
         <label htmlFor={`${id}-website`}>Website</label>
         <input
           id={`${id}-website`}
+          name="website"
+          type="text"
           tabIndex={-1}
           autoComplete="off"
           value={form.trap}
           onChange={set('trap')}
         />
       </div>
+
       {failed ? (
         <p role="alert" className="text-sm text-destructive">
           {contact.errorText}
         </p>
       ) : null}
+
       <button
         type="submit"
         disabled={isPending}

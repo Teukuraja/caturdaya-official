@@ -33,13 +33,10 @@ function WorkflowIcon({
     case 'team':
       return (
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={base}>
-          {/* Left worker */}
           <circle cx="11.5" cy="12" r="3" />
           <path d="M7.5 29v-9a2.5 2.5 0 0 1 2.5-2.5h3a2.5 2.5 0 0 1 2.5 2.5v9M9.5 27v13M13.5 27v13M11.5 31v9" />
-          {/* Center worker */}
           <circle cx="24" cy="10.5" r="3.2" />
           <path d="M19.5 28.5v-9.5a2.5 2.5 0 0 1 2.5-2.5h4a2.5 2.5 0 0 1 2.5 2.5v9.5M21.5 26.5v13.5M26.5 26.5v13.5M24 30.5v9.5" />
-          {/* Right worker */}
           <circle cx="36.5" cy="12" r="3" />
           <path d="M32.5 29v-9a2.5 2.5 0 0 1 2.5-2.5h3a2.5 2.5 0 0 1 2.5 2.5v9M34.5 27v13M38.5 27v13M36.5 31v9" />
         </svg>
@@ -126,7 +123,6 @@ function WorkflowIcon({
     case 'insulation-brick':
       return (
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={base}>
-          {/* 3 rows of outlined bricks */}
           <rect x="9" y="21" width="9" height="6" />
           <rect x="18" y="21" width="9" height="6" />
           <rect x="9" y="27" width="6" height="6" />
@@ -135,7 +131,6 @@ function WorkflowIcon({
           <rect x="9" y="33" width="9" height="6" />
           <rect x="18" y="33" width="9" height="6" />
           <rect x="27" y="33" width="6" height="6" />
-          {/* Tilted brick being placed */}
           <path d="M27.5 15l8-4 2.5 4.8-8 4-2.5-4.8z" />
         </svg>
       )
@@ -143,7 +138,6 @@ function WorkflowIcon({
     case 'main-brick':
       return (
         <svg viewBox="0 0 48 48" fill="currentColor" aria-hidden className={base}>
-          {/* 3 rows of solid dark main refractory bricks */}
           <rect x="9" y="21" width="8" height="4.8" rx="0.4" />
           <rect x="18.5" y="21" width="8" height="4.8" rx="0.4" />
           <rect x="9" y="27.2" width="5" height="4.8" rx="0.4" />
@@ -152,7 +146,6 @@ function WorkflowIcon({
           <rect x="9" y="33.4" width="8" height="4.8" rx="0.4" />
           <rect x="18.5" y="33.4" width="8" height="4.8" rx="0.4" />
           <rect x="28" y="33.4" width="5" height="4.8" rx="0.4" />
-          {/* Tilted solid brick being laid */}
           <path d="M27.5 14.5l8.5-4 2.2 4.6-8.5 4-2.2-4.6z" />
         </svg>
       )
@@ -171,7 +164,6 @@ function WorkflowIcon({
     case 'conveyor':
       return (
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={base}>
-          {/* Heaped material & industrial cart on conveyor rail */}
           <path d="M13 19l4-5 5 2 5-3 6 4 2 2" />
           <path d="M10 19h28l-3.5 12h-21L10 19z" />
           <circle cx="17" cy="34.5" r="2.6" />
@@ -204,16 +196,28 @@ function buildDurationSpans(phase: WorkflowPhase): DurationSpan[] {
   return spans
 }
 
-function HorizontalStepArrow() {
+function HorizontalStepArrow({ active = false }: { active?: boolean }) {
   return (
     <svg
       viewBox="0 0 28 12"
       fill="none"
       aria-hidden
-      className="pointer-events-none h-3 w-5 shrink-0 text-muted-foreground/65 xl:w-6"
+      className={cn(
+        'pointer-events-none h-3 w-5 shrink-0 transition-colors xl:w-6',
+        active ? 'text-ember-deep' : 'text-muted-foreground/55',
+      )}
     >
+      {/* Subtle static guide line */}
+      <path d="M1 6h22" stroke="currentColor" strokeWidth="1" strokeOpacity="0.35" />
+      {/* Animated directional flow line (paused automatically for prefers-reduced-motion) */}
       <path
-        d="M1 6h24M21 2l4.5 4L21 10"
+        d="M1 6h23"
+        className="workflow-flow-line stroke-ember/75"
+        strokeWidth={active ? '1.8' : '1.4'}
+        strokeLinecap="round"
+      />
+      <path
+        d="M20.5 2.2L25 6l-4.5 3.8"
         stroke="currentColor"
         strokeWidth="1.5"
         strokeLinecap="round"
@@ -223,15 +227,56 @@ function HorizontalStepArrow() {
   )
 }
 
-function DurationBracket({ label }: { label: string }) {
+function VerticalStepArrow({ active = false }: { active?: boolean }) {
+  return (
+    <div className="flex justify-center py-0.5">
+      <svg
+        viewBox="0 0 12 20"
+        fill="none"
+        className={cn(
+          'h-5 w-3 transition-colors',
+          active ? 'text-ember-deep' : 'text-muted-foreground/60',
+        )}
+        aria-hidden
+      >
+        <path d="M6 1v14" stroke="currentColor" strokeWidth="1" strokeOpacity="0.35" />
+        <path
+          d="M6 1v14.5"
+          className="workflow-flow-line stroke-ember/75"
+          strokeWidth={active ? '1.8' : '1.35'}
+          strokeLinecap="round"
+        />
+        <path
+          d="M2.5 13L6 16.8 9.5 13"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </div>
+  )
+}
+
+function DurationBracket({ label, accent = false }: { label: string; accent?: boolean }) {
   return (
     <div className="flex flex-col items-center px-1 pt-2">
       <div className="relative flex w-full items-center">
-        <svg viewBox="0 0 8 8" className="size-2 shrink-0 text-muted-foreground" aria-hidden>
+        <svg
+          viewBox="0 0 8 8"
+          className={cn('size-2 shrink-0', accent ? 'text-ember-deep' : 'text-muted-foreground')}
+          aria-hidden
+        >
           <path d="M7 1L1 4l6 3z" fill="currentColor" />
         </svg>
-        <div className="h-px flex-1 bg-muted-foreground/60" />
-        <svg viewBox="0 0 8 8" className="size-2 shrink-0 text-muted-foreground" aria-hidden>
+        <div
+          className={cn('h-px flex-1', accent ? 'bg-ember/45' : 'bg-muted-foreground/50')}
+        />
+        <svg
+          viewBox="0 0 8 8"
+          className={cn('size-2 shrink-0', accent ? 'text-ember-deep' : 'text-muted-foreground')}
+          aria-hidden
+        >
           <path d="M1 1l6 3-6 3z" fill="currentColor" />
         </svg>
       </div>
@@ -251,6 +296,10 @@ function PhaseFlowchartBand({
 }) {
   const [highlightAlt, setHighlightAlt] = useState(false)
   const [hoveredStep, setHoveredStep] = useState<number | null>(null)
+  const [selectedStep, setSelectedStep] = useState<number | null>(null)
+
+  const isInstallPhase = phaseIndex % 2 === 1
+  const activeStep = hoveredStep ?? selectedStep
 
   const spans = buildDurationSpans(phase)
   const stepCount = phase.steps.length
@@ -270,17 +319,32 @@ function PhaseFlowchartBand({
   const isSideAlt = phase.alternativePosition === 'side' && altItems.length > 0
   const isAboveAlt = !isSideAlt && altItems.length > 0
   const activeAltHighlight =
-    highlightAlt || (hoveredStep !== null && Boolean(phase.steps[hoveredStep]?.hasAlternative))
+    highlightAlt || (activeStep !== null && Boolean(phase.steps[activeStep]?.hasAlternative))
+
+  const toggleStep = (idx: number) => {
+    setSelectedStep((prev) => (prev === idx ? null : idx))
+  }
 
   const altBoxContent = (
     <div
+      role="button"
+      tabIndex={0}
       onMouseEnter={() => setHighlightAlt(true)}
       onMouseLeave={() => setHighlightAlt(false)}
+      onClick={() => setHighlightAlt((prev) => !prev)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          setHighlightAlt((prev) => !prev)
+        }
+      }}
       className={cn(
-        'border-2 border-dashed transition-all duration-200',
+        'cursor-pointer border-2 border-dashed transition-all duration-200',
         activeAltHighlight
-          ? 'border-ember bg-surface shadow-sm'
-          : 'border-foreground/35 bg-surface/55 hover:border-ember hover:bg-surface',
+          ? 'border-ember bg-accent/60 shadow-sm'
+          : isInstallPhase
+            ? 'border-ember-deep/55 bg-accent/30 hover:border-ember hover:bg-accent/55'
+            : 'border-foreground/35 bg-surface/65 hover:border-ember hover:bg-accent/45',
         isSideAlt ? 'flex h-full flex-col justify-between p-4' : 'p-4 xl:px-6 xl:py-4',
       )}
     >
@@ -318,16 +382,44 @@ function PhaseFlowchartBand({
   )
 
   return (
-    <div className="border border-border bg-card shadow-photo">
+    <div
+      className={cn(
+        'w-full min-w-0 overflow-hidden border border-border bg-card shadow-photo',
+        isInstallPhase ? 'border-t-2 border-t-ember' : 'border-t-2 border-t-ink',
+      )}
+      style={
+        isInstallPhase
+          ? { backgroundColor: 'color-mix(in oklch, var(--ember) 3.5%, var(--card))' }
+          : undefined
+      }
+    >
       {/* DESKTOP HORIZONTAL FLOWCHART (lg+) */}
       <div className="hidden lg:flex lg:items-stretch">
-        {/* Left phase rail */}
-        <div className="flex w-32 shrink-0 flex-col items-center justify-center border-r border-border bg-ink px-4 py-6 text-center text-ink-foreground xl:w-36">
-          <span className="eyebrow text-ember-glow">
+        {/* Left phase rail — subtle visual distinction: Demolition (ink) vs Installation (theme primary) */}
+        <div
+          className={cn(
+            'flex w-32 shrink-0 flex-col items-center justify-center border-r border-border px-4 py-6 text-center xl:w-36',
+            isInstallPhase
+              ? 'bg-ember-deep text-ember-foreground'
+              : 'bg-ink text-ink-foreground',
+          )}
+        >
+          <span
+            className={cn(
+              'eyebrow',
+              isInstallPhase ? 'text-ember-foreground/85' : 'text-ember-glow',
+            )}
+          >
             {String(phaseIndex + 1).padStart(2, '0')}
           </span>
-          <span aria-hidden className="my-2.5 h-px w-6 bg-ember" />
-          <h3 className="text-base font-semibold tracking-[-0.01em] text-ink-foreground xl:text-lg">
+          <span
+            aria-hidden
+            className={cn(
+              'my-2.5 h-px w-6',
+              isInstallPhase ? 'bg-ember-foreground/50' : 'bg-ember',
+            )}
+          />
+          <h3 className="text-base font-semibold tracking-[-0.01em] xl:text-lg">
             {phase.phaseTitle}
           </h3>
         </div>
@@ -340,28 +432,33 @@ function PhaseFlowchartBand({
               <div className="flex flex-col justify-center">
                 <div
                   className="grid items-start gap-1"
-                  style={{ gridTemplateColumns: `repeat(${Math.max(1, stepCount)}, minmax(0, 1fr))` }}
+                  style={{
+                    gridTemplateColumns: `repeat(${Math.max(1, stepCount)}, minmax(0, 1fr))`,
+                  }}
                 >
                   {phase.steps.map((step, sIdx) => {
                     const isLinked = highlightAlt && step.hasAlternative
-                    const isHovered = hoveredStep === sIdx
+                    const isFocused = activeStep === sIdx
                     return (
                       <div key={`${step.title}-${sIdx}`} className="relative flex items-start">
-                        <div
+                        <button
+                          type="button"
                           onMouseEnter={() => setHoveredStep(sIdx)}
                           onMouseLeave={() => setHoveredStep(null)}
+                          onClick={() => toggleStep(sIdx)}
+                          aria-pressed={selectedStep === sIdx}
                           className={cn(
-                            'group flex w-full flex-col items-center border px-2 py-3 text-center transition-all duration-200',
-                            isHovered || isLinked
-                              ? 'border-ember bg-surface -translate-y-0.5'
-                              : 'border-transparent hover:border-border hover:bg-surface/60',
+                            'group flex w-full cursor-pointer flex-col items-center border px-2 py-3 text-center transition-all duration-200',
+                            isFocused || isLinked
+                              ? 'border-ember bg-accent/55 -translate-y-0.5 shadow-xs'
+                              : 'border-transparent hover:border-border hover:bg-surface/75',
                           )}
                         >
                           <WorkflowIcon
                             name={step.icon}
                             className={cn(
                               'size-10 xl:size-11',
-                              isHovered || isLinked ? 'text-ember-deep' : 'text-foreground',
+                              isFocused || isLinked ? 'text-ember-deep' : 'text-foreground',
                             )}
                           />
                           <p className="mt-2.5 text-xs leading-snug text-foreground xl:text-[13px]">
@@ -370,10 +467,10 @@ function PhaseFlowchartBand({
                               <span className="ml-0.5 font-semibold text-ember-deep">*</span>
                             ) : null}
                           </p>
-                        </div>
+                        </button>
                         {sIdx < stepCount - 1 ? (
                           <div className="pointer-events-none absolute top-6 -right-3 z-10 xl:-right-3.5">
-                            <HorizontalStepArrow />
+                            <HorizontalStepArrow active={isFocused || activeStep === sIdx + 1} />
                           </div>
                         ) : null}
                       </div>
@@ -394,7 +491,7 @@ function PhaseFlowchartBand({
                         key={`${span.label}-${idx}`}
                         style={{ gridColumn: `${span.startCol} / ${span.endCol + 1}` }}
                       >
-                        <DurationBracket label={span.label} />
+                        <DurationBracket label={span.label} accent={isInstallPhase} />
                       </div>
                     ))}
                   </div>
@@ -429,24 +526,27 @@ function PhaseFlowchartBand({
               >
                 {phase.steps.map((step, sIdx) => {
                   const isLinked = highlightAlt && step.hasAlternative
-                  const isHovered = hoveredStep === sIdx
+                  const isFocused = activeStep === sIdx
                   return (
                     <div key={`${step.title}-${sIdx}`} className="relative flex items-start">
-                      <div
+                      <button
+                        type="button"
                         onMouseEnter={() => setHoveredStep(sIdx)}
                         onMouseLeave={() => setHoveredStep(null)}
+                        onClick={() => toggleStep(sIdx)}
+                        aria-pressed={selectedStep === sIdx}
                         className={cn(
-                          'group flex w-full flex-col items-center border px-1.5 py-3 text-center transition-all duration-200 xl:px-2',
-                          isHovered || isLinked
-                            ? 'border-ember bg-surface -translate-y-0.5'
-                            : 'border-transparent hover:border-border hover:bg-surface/60',
+                          'group flex w-full cursor-pointer flex-col items-center border px-1.5 py-3 text-center transition-all duration-200 xl:px-2',
+                          isFocused || isLinked
+                            ? 'border-ember bg-accent/55 -translate-y-0.5 shadow-xs'
+                            : 'border-transparent hover:border-border hover:bg-surface/75',
                         )}
                       >
                         <WorkflowIcon
                           name={step.icon}
                           className={cn(
                             'size-10 xl:size-11',
-                            isHovered || isLinked ? 'text-ember-deep' : 'text-foreground',
+                            isFocused || isLinked ? 'text-ember-deep' : 'text-foreground',
                           )}
                         />
                         <p className="mt-2.5 text-[11.5px] leading-snug text-foreground xl:text-[12.5px]">
@@ -455,10 +555,10 @@ function PhaseFlowchartBand({
                             <span className="ml-0.5 font-semibold text-ember-deep">*</span>
                           ) : null}
                         </p>
-                      </div>
+                      </button>
                       {sIdx < stepCount - 1 ? (
                         <div className="pointer-events-none absolute top-6 -right-3 z-10 xl:-right-3.5">
-                          <HorizontalStepArrow />
+                          <HorizontalStepArrow active={isFocused || activeStep === sIdx + 1} />
                         </div>
                       ) : null}
                     </div>
@@ -479,7 +579,7 @@ function PhaseFlowchartBand({
                       key={`${span.label}-${idx}`}
                       style={{ gridColumn: `${span.startCol} / ${span.endCol + 1}` }}
                     >
-                      <DurationBracket label={span.label} />
+                      <DurationBracket label={span.label} accent={isInstallPhase} />
                     </div>
                   ))}
                 </div>
@@ -489,44 +589,83 @@ function PhaseFlowchartBand({
         </div>
       </div>
 
-      {/* MOBILE / TABLET VERTICAL FLOWCHART (< lg) */}
-      <div className="lg:hidden">
-        <div className="flex items-center justify-between border-b border-border bg-ink px-5 py-4 text-ink-foreground">
-          <div className="flex items-center gap-3">
-            <span className="eyebrow text-ember-glow">
+      {/* MOBILE / TABLET VERTICAL FLOWCHART (< lg — 360px safe, zero horizontal clipping) */}
+      <div className="w-full min-w-0 lg:hidden">
+        <div
+          className={cn(
+            'flex items-center justify-between gap-3 border-b border-border px-4 py-3.5 sm:px-5 sm:py-4',
+            isInstallPhase
+              ? 'bg-ember-deep text-ember-foreground'
+              : 'bg-ink text-ink-foreground',
+          )}
+        >
+          <div className="flex min-w-0 items-center gap-3">
+            <span
+              className={cn(
+                'eyebrow shrink-0',
+                isInstallPhase ? 'text-ember-foreground/85' : 'text-ember-glow',
+              )}
+            >
               {String(phaseIndex + 1).padStart(2, '0')}
             </span>
-            <h3 className="text-base font-semibold text-ink-foreground">{phase.phaseTitle}</h3>
+            <h3 className="truncate text-base font-semibold">{phase.phaseTitle}</h3>
           </div>
-          <span className="text-xs text-ink-muted tabular-nums">
+          <span
+            className={cn(
+              'shrink-0 text-xs tabular-nums',
+              isInstallPhase ? 'text-ember-foreground/80' : 'text-ink-muted',
+            )}
+          >
             {stepCount} steps
           </span>
         </div>
 
-        <div className="p-5 sm:p-6">
+        <div className="w-full min-w-0 p-4 sm:p-6">
           <div className="space-y-5">
             {spans.length > 0
               ? spans.map((span, spanIdx) => {
                   const groupSteps = phase.steps.slice(span.startCol - 1, span.endCol)
                   return (
-                    <div key={`${span.label}-${spanIdx}`} className="space-y-2.5">
-                      <div className="inline-flex items-center gap-2 border border-border bg-surface px-3 py-1">
-                        <span aria-hidden className="size-1.5 rounded-full bg-ember" />
-                        <span className="text-xs font-semibold text-foreground">{span.label}</span>
+                    <div key={`${span.label}-${spanIdx}`} className="w-full min-w-0 space-y-2">
+                      <div className="inline-flex max-w-full items-center gap-2 border border-border bg-surface px-3 py-1">
+                        <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-ember" />
+                        <span className="text-xs leading-snug font-semibold text-foreground">
+                          {span.label}
+                        </span>
                       </div>
 
-                      <ol className="space-y-2">
+                      <ol className="space-y-1">
                         {groupSteps.map((step, localIdx) => {
                           const globalIdx = span.startCol - 1 + localIdx
+                          const isFocused = activeStep === globalIdx
+                          const isLinked = highlightAlt && step.hasAlternative
                           return (
-                            <li key={`${step.title}-${globalIdx}`}>
-                              <div className="flex items-center gap-4 border border-border bg-surface/35 px-4 py-3 transition-colors hover:border-ember hover:bg-surface">
-                                <WorkflowIcon name={step.icon} className="size-9 text-foreground" />
+                            <li key={`${step.title}-${globalIdx}`} className="min-w-0">
+                              <button
+                                type="button"
+                                onClick={() => toggleStep(globalIdx)}
+                                aria-pressed={selectedStep === globalIdx}
+                                className={cn(
+                                  'flex w-full min-w-0 cursor-pointer items-center gap-3.5 border px-3.5 py-3 text-left transition-colors sm:gap-4 sm:px-4',
+                                  isFocused || isLinked
+                                    ? 'border-ember bg-accent/55'
+                                    : 'border-border bg-card hover:border-ember/60 hover:bg-surface',
+                                )}
+                              >
+                                <WorkflowIcon
+                                  name={step.icon}
+                                  className={cn(
+                                    'size-9 shrink-0',
+                                    isFocused || isLinked
+                                      ? 'text-ember-deep'
+                                      : 'text-foreground',
+                                  )}
+                                />
                                 <div className="min-w-0 flex-1">
                                   <span className="text-[11px] font-semibold tracking-[0.06em] text-ember-deep uppercase tabular-nums">
                                     {String(globalIdx + 1).padStart(2, '0')}
                                   </span>
-                                  <p className="text-sm font-medium leading-snug text-foreground">
+                                  <p className="break-words text-sm leading-snug font-medium text-foreground">
                                     {step.title}
                                     {step.hasAlternative ? (
                                       <span className="ml-0.5 font-semibold text-ember-deep">
@@ -535,19 +674,11 @@ function PhaseFlowchartBand({
                                     ) : null}
                                   </p>
                                 </div>
-                              </div>
+                              </button>
                               {globalIdx < stepCount - 1 ? (
-                                <div className="flex justify-center py-0.5 text-muted-foreground/60">
-                                  <svg viewBox="0 0 12 16" fill="none" className="h-3.5 w-3" aria-hidden>
-                                    <path
-                                      d="M6 1v12M2.5 10L6 13.5 9.5 10"
-                                      stroke="currentColor"
-                                      strokeWidth="1.4"
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                    />
-                                  </svg>
-                                </div>
+                                <VerticalStepArrow
+                                  active={isFocused || activeStep === globalIdx + 1}
+                                />
                               ) : null}
                             </li>
                           )
@@ -560,18 +691,36 @@ function PhaseFlowchartBand({
           </div>
 
           {altItems.length > 0 ? (
-            <div className="mt-6 border-2 border-dashed border-ember/65 bg-surface/65 p-4 sm:p-5">
+            <div
+              role="button"
+              tabIndex={0}
+              onClick={() => setHighlightAlt((prev) => !prev)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  setHighlightAlt((prev) => !prev)
+                }
+              }}
+              className={cn(
+                'mt-6 cursor-pointer border-2 border-dashed p-4 transition-colors sm:p-5',
+                activeAltHighlight
+                  ? 'border-ember bg-accent/60'
+                  : 'border-ember/65 bg-surface/65',
+              )}
+            >
               <p className="eyebrow text-ember-deep">
                 {phase.alternativeLabel || '*) Alternative'}
               </p>
-              <div className="mt-3.5 grid gap-4 sm:grid-cols-2">
+              <div className="mt-3.5 grid gap-3 sm:grid-cols-2">
                 {altItems.map((alt, idx) => (
                   <div
                     key={`${alt.title}-${idx}`}
-                    className="flex items-center gap-3.5 border border-border/70 bg-card px-3.5 py-3"
+                    className="flex min-w-0 items-center gap-3 border border-border/70 bg-card px-3.5 py-3"
                   >
-                    <WorkflowIcon name={alt.icon} className="size-9 text-ember-deep" />
-                    <p className="text-sm leading-snug text-foreground">{alt.title}</p>
+                    <WorkflowIcon name={alt.icon} className="size-9 shrink-0 text-ember-deep" />
+                    <p className="min-w-0 break-words text-sm leading-snug text-foreground">
+                      {alt.title}
+                    </p>
                   </div>
                 ))}
               </div>
@@ -598,9 +747,10 @@ export function WorkflowDiagram({
 
   if (mode === 'summary') {
     return (
-      <div className="mt-10 lg:mt-14">
+      <div className="mt-10 w-full min-w-0 lg:mt-14">
         <div className="grid gap-6 lg:grid-cols-2">
           {phases.map((phase, idx) => {
+            const isInstallPhase = idx % 2 === 1
             const spans = buildDurationSpans(phase)
             const altItems =
               phase.alternativeItems.length > 0
@@ -612,7 +762,15 @@ export function WorkflowDiagram({
             return (
               <div
                 key={`${phase.phaseTitle}-${idx}`}
-                className="flex h-full flex-col border border-border border-t-2 border-t-ember bg-card p-6 shadow-photo sm:p-8"
+                className={cn(
+                  'flex h-full min-w-0 flex-col border border-border border-t-2 bg-card p-6 shadow-photo sm:p-8',
+                  isInstallPhase ? 'border-t-ember' : 'border-t-ink',
+                )}
+                style={
+                  isInstallPhase
+                    ? { backgroundColor: 'color-mix(in oklch, var(--ember) 3.5%, var(--card))' }
+                    : undefined
+                }
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-4">
                   <div>
@@ -630,10 +788,10 @@ export function WorkflowDiagram({
                   {phase.steps.map((step, sIdx) => (
                     <li
                       key={`${step.title}-${sIdx}`}
-                      className="flex items-center gap-3 border border-border bg-surface/45 px-3 py-2.5 transition-colors hover:border-ember hover:bg-surface"
+                      className="flex min-w-0 items-center gap-3 border border-border bg-card px-3 py-2.5 transition-colors hover:border-ember hover:bg-accent/45"
                     >
-                      <WorkflowIcon name={step.icon} className="size-7 text-foreground" />
-                      <span className="min-w-0 text-xs font-medium leading-snug text-foreground">
+                      <WorkflowIcon name={step.icon} className="size-7 shrink-0 text-foreground" />
+                      <span className="min-w-0 break-words text-xs font-medium leading-snug text-foreground">
                         {step.title}
                         {step.hasAlternative ? (
                           <span className="ml-0.5 font-semibold text-ember-deep">*</span>
@@ -665,8 +823,11 @@ export function WorkflowDiagram({
                       <ul className="mt-2 space-y-1.5 text-xs text-muted-foreground">
                         {altItems.map((alt, aIdx) => (
                           <li key={`${alt.title}-${aIdx}`} className="flex items-center gap-2.5">
-                            <WorkflowIcon name={alt.icon} className="size-6 text-ember-deep" />
-                            <span>{alt.title}</span>
+                            <WorkflowIcon
+                              name={alt.icon}
+                              className="size-6 shrink-0 text-ember-deep"
+                            />
+                            <span className="min-w-0 break-words">{alt.title}</span>
                           </li>
                         ))}
                       </ul>
@@ -690,7 +851,7 @@ export function WorkflowDiagram({
   }
 
   return (
-    <div className="mt-10 space-y-6 lg:mt-14">
+    <div className="mt-10 w-full min-w-0 space-y-6 lg:mt-14">
       {phases.map((phase, idx) => (
         <PhaseFlowchartBand key={`${phase.phaseTitle}-${idx}`} phase={phase} phaseIndex={idx} />
       ))}

@@ -289,6 +289,21 @@
   opacity: 1;
   transform: none;
 }
+/* Subtle directional flow animation on Demolition & Installation flowchart arrows. */
+@keyframes workflow-dash-flow {
+  from {
+    stroke-dashoffset: 16;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.workflow-flow-line {
+  stroke-dasharray: 4 4;
+  animation: workflow-dash-flow 1.6s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reveal {
     opacity: 1;
@@ -296,6 +311,10 @@
     transition: none;
   }
   .rise {
+    animation: none;
+  }
+  .workflow-flow-line {
+    stroke-dasharray: none;
     animation: none;
   }
 }

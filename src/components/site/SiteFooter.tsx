@@ -11,6 +11,7 @@ export function SiteFooter({ content }: { content: SiteContent }) {
   const { general, contact, home, services } = content
   const COMPANY = [
     { href: '/about', label: general.navAbout },
+    { href: '/products', label: general.navProducts },
     { href: '/partners', label: general.navPartners },
   ] as const
   const RESOURCES = [

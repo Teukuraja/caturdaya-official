@@ -35,10 +35,12 @@ export function SiteHeader({ content }: { content: SiteContent }) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey)) {
+      const key = e.key?.toLowerCase()
+      if (!key) return
+      if (key === 'k' && (e.metaKey || e.ctrlKey)) {
         e.preventDefault()
         setSearching((prev) => !prev)
-      } else if (e.key === 'Escape') {
+      } else if (key === 'escape') {
         setSearching(false)
       }
     }

@@ -73,25 +73,19 @@ function computePinLayout(
     let initDx = 0
     let initDy = -22
     if (plant.latitude < -7.2) {
-      // Southern Java coast (e.g. Cilacap) nudges south into Indian Ocean
       initDy = 26
     } else if (plant.latitude > 3) {
-      // Northern tip of Sumatra (Aceh) nudges north
       initDy = -24
     } else if (plant.longitude < 105 && plant.latitude < -0.5) {
-      // West/South Sumatra nudges southwest
       initDx = -22
       initDy = 12
     } else if (plant.longitude > 117) {
-      // Sulawesi nudges northeast
       initDx = 20
       initDy = -18
     } else if (plant.longitude < 106.5 && plant.latitude < -6.5) {
-      // Western Banten tip (Cemindo Bayah) nudges southwest
       initDx = -26
       initDy = 24
     } else if (plant.longitude > 111.7 && plant.latitude < -6.84) {
-      // SI Tuban nudges southeast
       initDx = 16
       initDy = 24
     }
@@ -232,6 +226,11 @@ export function IndonesiaTrackRecordMap({
     }
   }, [plants, scope])
 
+  const activePin = useMemo(
+    () => (activeIndex !== null ? pins.find((p) => p.index === activeIndex) ?? null : null),
+    [pins, activeIndex],
+  )
+
   const orderedPins = useMemo(() => {
     if (activeIndex === null) return pins
     return [
@@ -243,6 +242,22 @@ export function IndonesiaTrackRecordMap({
   const handleTogglePlant = (idx: number) => {
     setSelectedIndex((prev) => (prev === idx ? null : idx))
   }
+
+  // Compute safe floating tooltip anchor inside the SVG frame so it never clips on edges
+  const tooltipPosition = useMemo(() => {
+    if (!activePin) return null
+    const pctX = round((activePin.badgeX / SVG_W) * 100)
+    const pctY = round((activePin.badgeY / SVG_H) * 100)
+    const placeBelow = pctY < 45
+    const alignClass =
+      pctX < 25 ? 'left-3' : pctX > 75 ? 'right-3' : '-translate-x-1/2'
+    const leftStyle = pctX >= 25 && pctX <= 75 ? `${pctX}%` : undefined
+    const verticalStyle = placeBelow
+      ? { top: `min(calc(${pctY}% + 18px), calc(100% - 110px))` }
+      : { bottom: `min(calc(${round(100 - pctY)}% + 18px), calc(100% - 110px))` }
+
+    return { alignClass, leftStyle, verticalStyle }
+  }, [activePin])
 
   const topStatsBlock =
     stats.length > 0 || highlight ? (
@@ -322,7 +337,13 @@ export function IndonesiaTrackRecordMap({
         </div>
       ) : (
         <div className="flex flex-1 flex-col">
-          <div className="relative flex flex-1 items-center justify-center bg-surface/40">
+          {/* Clean flat theme-harmonized sea canvas */}
+          <div
+            className="relative flex flex-1 items-center justify-center overflow-hidden"
+            style={{
+              backgroundColor: 'color-mix(in oklch, var(--ember) 7%, var(--surface))',
+            }}
+          >
             <svg
               viewBox={`0 0 ${SVG_W} ${SVG_H}`}
               role="img"
@@ -337,26 +358,32 @@ export function IndonesiaTrackRecordMap({
               </defs>
 
               <g clipPath="url(#indonesia-map-clip)">
-                {/* Subtle surrounding landmasses for geographic context */}
+                {/* Subtle surrounding landmasses for geographic context (flat, theme-derived) */}
                 {neighborPaths.map((n) => (
                   <path
                     key={n.id}
                     d={n.d}
-                    className="fill-border/55 stroke-card"
-                    strokeWidth={0.75}
+                    style={{
+                      fill: 'color-mix(in oklch, var(--ink) 12%, var(--card))',
+                      stroke: 'var(--card)',
+                    }}
+                    strokeWidth={0.8}
                   />
                 ))}
 
-                {/* Official Natural Earth 50m Indonesia archipelago */}
+                {/* Official Natural Earth 50m Indonesia archipelago with crisp flat contrast */}
                 {indonesiaPath ? (
                   <path
                     d={indonesiaPath}
-                    className="fill-muted-foreground/30 stroke-card transition-colors"
-                    strokeWidth={0.95}
+                    style={{
+                      fill: 'color-mix(in oklch, var(--ink) 32%, var(--card))',
+                      stroke: 'var(--card)',
+                    }}
+                    strokeWidth={1.05}
                   />
                 ) : null}
 
-                {/* Leader lines & anchor dots */}
+                {/* Leader lines, anchor dots & theme-colored numbered pins */}
                 {orderedPins.map((pin) => {
                   const isActive = activeIndex === pin.index
                   const isDimmed = activeIndex !== null && !isActive
@@ -365,7 +392,7 @@ export function IndonesiaTrackRecordMap({
                       key={`pin-${pin.index}`}
                       className={cn(
                         'cursor-pointer transition-opacity duration-200',
-                        isDimmed && 'opacity-50',
+                        isDimmed && 'opacity-45',
                       )}
                       role="button"
                       tabIndex={0}
@@ -393,18 +420,19 @@ export function IndonesiaTrackRecordMap({
                           x2={round(pin.badgeX)}
                           y2={round(pin.badgeY)}
                           className={cn(
-                            'transition-colors',
-                            isActive ? 'stroke-ember-deep' : 'stroke-ink/60',
+                            'transition-colors duration-150',
+                            isActive ? 'stroke-ember' : 'stroke-ember-deep/70',
                           )}
-                          strokeWidth={isActive ? 1.8 : 1.1}
+                          strokeWidth={isActive ? 2 : 1.15}
                         />
                       ) : null}
 
+                      {/* Soft active halo on exact coordinate dot */}
                       {isActive ? (
                         <circle
                           cx={round(pin.dotX)}
                           cy={round(pin.dotY)}
-                          r={8}
+                          r={9}
                           className="fill-ember/25"
                         />
                       ) : null}
@@ -412,23 +440,35 @@ export function IndonesiaTrackRecordMap({
                       <circle
                         cx={round(pin.dotX)}
                         cy={round(pin.dotY)}
-                        r={isActive ? 4.2 : 3.1}
+                        r={isActive ? 4.4 : 3.2}
                         className={cn(
-                          'stroke-card transition-all',
-                          isActive ? 'fill-ember-deep' : 'fill-ink',
+                          'stroke-card transition-all duration-150',
+                          isActive ? 'fill-ember' : 'fill-ember-deep',
                         )}
-                        strokeWidth={1.2}
+                        strokeWidth={1.3}
                       />
+
+                      {/* Soft active outer ring around numbered pin */}
+                      {isActive ? (
+                        <circle
+                          cx={round(pin.badgeX)}
+                          cy={round(pin.badgeY)}
+                          r={17}
+                          className="fill-ember/20"
+                        />
+                      ) : null}
 
                       <circle
                         cx={round(pin.badgeX)}
                         cy={round(pin.badgeY)}
                         r={isActive ? 13 : 10.5}
                         className={cn(
-                          'stroke-card transition-all duration-150',
-                          isActive ? 'fill-ember-deep' : 'fill-ink',
+                          'transition-all duration-150',
+                          isActive
+                            ? 'fill-ember stroke-card'
+                            : 'fill-ember-deep stroke-card',
                         )}
-                        strokeWidth={1.6}
+                        strokeWidth={isActive ? 2.2 : 1.6}
                       />
 
                       <text
@@ -436,7 +476,7 @@ export function IndonesiaTrackRecordMap({
                         y={round(pin.badgeY + 0.5)}
                         textAnchor="middle"
                         dominantBaseline="central"
-                        className="pointer-events-none fill-ink-foreground font-semibold tabular-nums"
+                        className="pointer-events-none fill-ember-foreground font-semibold tabular-nums"
                         fontSize={isActive ? 11.5 : 10}
                       >
                         {pin.displayNumber}
@@ -446,9 +486,65 @@ export function IndonesiaTrackRecordMap({
                 })}
               </g>
             </svg>
+
+            {/* Floating tooltip on hover / tap (desktop & tablet; clamped inside frame) */}
+            {activePlant && activeIndex !== null && tooltipPosition ? (
+              <div
+                role="status"
+                aria-live="polite"
+                onClick={(e) => e.stopPropagation()}
+                style={{
+                  ...(tooltipPosition.leftStyle ? { left: tooltipPosition.leftStyle } : {}),
+                  ...tooltipPosition.verticalStyle,
+                }}
+                className={cn(
+                  'pointer-events-auto absolute z-20 hidden w-[265px] max-w-[calc(100%-1.5rem)] border border-border border-t-2 border-t-ember bg-card/95 p-3.5 shadow-lg backdrop-blur-xs transition-opacity duration-150 sm:block',
+                  tooltipPosition.alignClass,
+                )}
+              >
+                <div className="flex items-start justify-between gap-2.5">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="inline-flex size-5 shrink-0 items-center justify-center bg-ember-deep text-[11px] font-semibold text-ember-foreground tabular-nums">
+                        {activeIndex + 1}
+                      </span>
+                      <p className="truncate text-sm font-semibold text-foreground">
+                        {activePlant.name}
+                      </p>
+                    </div>
+                    {activePlant.region ? (
+                      <p className="mt-1 text-[11px] font-medium tracking-[0.04em] text-ember-deep uppercase">
+                        {activePlant.region}
+                      </p>
+                    ) : null}
+                    {activePlant.note ? (
+                      <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                        {activePlant.note}
+                      </p>
+                    ) : null}
+                    {typeof activePlant.latitude === 'number' &&
+                    typeof activePlant.longitude === 'number' ? (
+                      <p className="mt-1.5 text-[10px] tracking-[0.04em] text-muted-foreground/80 tabular-nums">
+                        {formatCoord(activePlant.latitude, activePlant.longitude)}
+                      </p>
+                    ) : null}
+                  </div>
+                  {selectedIndex !== null ? (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedIndex(null)}
+                      aria-label="Tutup tooltip pabrik"
+                      className="shrink-0 cursor-pointer border border-border p-1 text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
+                    >
+                      <X className="size-3" aria-hidden />
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+            ) : null}
           </div>
 
-          {/* Interactive detail bar (works smoothly on both desktop hover & mobile tap) */}
+          {/* Interactive status / detail bar (always clean on mobile 360px+ & synchronized with desktop) */}
           <div className="shrink-0 border-t border-border bg-card px-4 py-3.5 sm:px-5">
             {activePlant && activeIndex !== null ? (
               <div className="flex items-start justify-between gap-4">
@@ -465,13 +561,13 @@ export function IndonesiaTrackRecordMap({
                     ) : null}
                   </div>
                   {activePlant.note ? (
-                    <p className="mt-1.5 text-sm leading-snug text-muted-foreground">
+                    <p className="mt-1.5 text-sm leading-snug text-muted-foreground sm:hidden">
                       {activePlant.note}
                     </p>
                   ) : null}
                   {typeof activePlant.latitude === 'number' &&
                   typeof activePlant.longitude === 'number' ? (
-                    <p className="mt-1 text-[11px] tracking-[0.04em] text-muted-foreground/80 tabular-nums">
+                    <p className="mt-1 text-[11px] tracking-[0.04em] text-muted-foreground/80 tabular-nums sm:hidden">
                       {formatCoord(activePlant.latitude, activePlant.longitude)}
                     </p>
                   ) : null}
@@ -535,7 +631,7 @@ export function IndonesiaTrackRecordMap({
                     className={cn(
                       'inline-flex size-5 shrink-0 items-center justify-center text-xs font-semibold tabular-nums transition-colors',
                       isActive
-                        ? 'bg-ember-deep text-ember-foreground'
+                        ? 'bg-ember text-ember-foreground'
                         : 'bg-surface text-ember-deep',
                     )}
                   >
