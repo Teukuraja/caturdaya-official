@@ -67,6 +67,7 @@ describe('sendContactMessage server action, honeypot & Resend integration', () =
     process.env.RESEND_API_KEY = 're_test_key'
     process.env.RESEND_FROM_EMAIL = 'Website Caturdaya <noreply@caturdaya.co.id>'
     process.env.CONTACT_TO_EMAIL = 'sales@caturdaya.co.id'
+    process.env.NEXT_PUBLIC_SERVER_URL = 'https://caturdaya-official.vercel.app'
     delete process.env.CONTACT_NOTIFY_EMAIL
   })
 
@@ -74,12 +75,12 @@ describe('sendContactMessage server action, honeypot & Resend integration', () =
     process.env = { ...originalEnv }
   })
 
-  it('archives submission in CMS and sends formatted Resend email with Reply-To and company in subject', async () => {
+  it('archives submission in CMS and sends branded Resend email with logo, Reply-To, WhatsApp button, WIB time & CMS link', async () => {
     const result = await sendContactMessage({
       ...valid,
       topic: 'Refractory Services',
       company: 'PT Semen Nusantara',
-      phone: '+62-812-3456-7890',
+      phone: '0812-3456-7890',
       trap: '',
     })
 
@@ -93,26 +94,51 @@ describe('sendContactMessage server action, honeypot & Resend integration', () =
         email: 'budi@example.com',
         company: 'PT Semen Nusantara',
         subject: 'Kiln shutdown',
-        message: 'Phone: +62-812-3456-7890\n\nPlease call me.',
+        message: 'Phone: 0812-3456-7890\n\nPlease call me.',
       },
       overrideAccess: true,
     })
 
     expect(mockResendSend).toHaveBeenCalledTimes(1)
-    expect(mockResendSend).toHaveBeenCalledWith(
-      expect.objectContaining({
-        from: 'Website Caturdaya <noreply@caturdaya.co.id>',
-        to: 'sales@caturdaya.co.id',
-        replyTo: 'budi@example.com',
-        subject: '[Refractory Services] New Enquiry from Budi (PT Semen Nusantara)',
-        html: expect.stringContaining('+62-812-3456-7890'),
-        text: expect.stringContaining('Topic / Tab : Refractory Services'),
-      }),
+    const sent = mockResendSend.mock.calls[0]?.[0] as {
+      from: string
+      to: string
+      replyTo: string
+      subject: string
+      html: string
+      text: string
+    }
+
+    expect(sent.from).toBe('Website Caturdaya <noreply@caturdaya.co.id>')
+    expect(sent.to).toBe('sales@caturdaya.co.id')
+    expect(sent.replyTo).toBe('budi@example.com')
+    expect(sent.subject).toBe('[Refractory Services] New Enquiry from Budi (PT Semen Nusantara)')
+
+    // Branded HTML checks: HTTPS logo, brand identity, buttons, WhatsApp normalization, WIB, CMS link
+    expect(sent.html).toContain('PT Caturdaya Gema Industri')
+    expect(sent.html).toContain(
+      'https://caturdaya-official.vercel.app/api/media/file/caturdaya-logo.png',
+    )
+    expect(sent.html).toContain('Reply via Email')
+    expect(sent.html).toContain('mailto:budi@example.com?subject=Re%3A%20Kiln%20shutdown')
+    expect(sent.html).toContain('Chat via WhatsApp')
+    expect(sent.html).toContain('https://wa.me/6281234567890')
+    expect(sent.html).toContain('WIB')
+    expect(sent.html).toContain(
+      'https://caturdaya-official.vercel.app/admin/collections/contact-submissions',
+    )
+
+    // Plain text checks
+    expect(sent.text).toContain('Topic       : Refractory Services')
+    expect(sent.text).toContain('Chat via WhatsApp : https://wa.me/6281234567890')
+    expect(sent.text).toContain(
+      'View Archive in CMS : https://caturdaya-official.vercel.app/admin/collections/contact-submissions',
     )
   })
 
-  it('falls back to Global Contact email when CONTACT_TO_EMAIL is empty and omits company parens if blank', async () => {
+  it('uses text-only header (no broken img) on localhost, omits WhatsApp when phone is empty, and falls back to Global Contact email', async () => {
     delete process.env.CONTACT_TO_EMAIL
+    process.env.NEXT_PUBLIC_SERVER_URL = 'http://localhost:3000'
 
     const result = await sendContactMessage({
       ...valid,
@@ -126,13 +152,43 @@ describe('sendContactMessage server action, honeypot & Resend integration', () =
       depth: 0,
       overrideAccess: true,
     })
-    expect(mockResendSend).toHaveBeenCalledWith(
-      expect.objectContaining({
-        to: 'info@caturdaya.co.id',
-        replyTo: 'budi@example.com',
-        subject: '[General] New Enquiry from Budi',
-      }),
-    )
+
+    const sent = mockResendSend.mock.calls[0]?.[0] as {
+      to: string
+      replyTo: string
+      subject: string
+      html: string
+      text: string
+    }
+
+    expect(sent.to).toBe('info@caturdaya.co.id')
+    expect(sent.replyTo).toBe('budi@example.com')
+    expect(sent.subject).toBe('[General] New Enquiry from Budi')
+    expect(sent.html).not.toContain('<img')
+    expect(sent.html).toContain('PT Caturdaya Gema Industri')
+    expect(sent.html).not.toContain('Chat via WhatsApp')
+    expect(sent.html).toContain('http://localhost:3000/admin/collections/contact-submissions')
+    expect(sent.text).not.toContain('Chat via WhatsApp')
+  })
+
+  it('escapes HTML/XSS characters in user-provided fields', async () => {
+    const result = await sendContactMessage({
+      topic: '<img src=x onerror=alert(1)>',
+      name: '<b>Budi</b>',
+      email: 'budi@example.com',
+      company: '"PT" & Co',
+      subject: '<script>evil()</script>',
+      message: 'Line 1\n<script>alert("xss")</script>',
+      trap: '',
+    })
+
+    expect(result).toEqual({ ok: true })
+    const sent = mockResendSend.mock.calls[0]?.[0] as { html: string }
+    expect(sent.html).not.toContain('<script>')
+    expect(sent.html).not.toContain('<img src=x')
+    expect(sent.html).toContain('&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;')
+    expect(sent.html).toContain('&lt;b&gt;Budi&lt;/b&gt;')
+    expect(sent.html).toContain('&quot;PT&quot; &amp; Co')
   })
 
   it('silently ignores bot submissions when honeypot trap is filled without touching DB or Resend', async () => {

@@ -6,7 +6,11 @@ import { Resend } from 'resend'
 import { contactSchema, type ContactFormInput } from '@/lib/contact-schema'
 import config from '@/payload.config'
 
-const DEFAULT_FROM_EMAIL = 'PT Caturdaya Gema Industri <onboarding@resend.dev>'
+const COMPANY_NAME = 'PT Caturdaya Gema Industri'
+const COMPANY_TAGLINE = 'Integrated Technical Industrial Supplies'
+const DEFAULT_FROM_EMAIL = `${COMPANY_NAME} <onboarding@resend.dev>`
+const LOGO_PATH = '/api/media/file/caturdaya-logo.png'
+const ADMIN_SUBMISSIONS_PATH = '/admin/collections/contact-submissions'
 
 function escapeHtml(value: string): string {
   return value
@@ -17,15 +21,56 @@ function escapeHtml(value: string): string {
     .replace(/'/g, '&#39;')
 }
 
-function formatSentAt(date: Date): string {
+function normalizeServerBaseUrl(raw: string | undefined): string {
+  const trimmed = raw?.trim()
+  if (!trimmed) return ''
+  try {
+    const parsed = new URL(trimmed)
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return ''
+    return parsed.origin + parsed.pathname.replace(/\/+$/, '')
+  } catch {
+    return ''
+  }
+}
+
+function getPublicHttpsLogoUrl(serverBaseUrl: string): string | null {
+  if (!serverBaseUrl) return null
+  try {
+    const parsed = new URL(serverBaseUrl)
+    const host = parsed.hostname.toLowerCase()
+    const isLocal =
+      host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0' || host === '::1'
+    if (parsed.protocol !== 'https:' || isLocal) return null
+    return `${serverBaseUrl}${LOGO_PATH}`
+  } catch {
+    return null
+  }
+}
+
+function buildWhatsAppUrl(phone: string): string | null {
+  const digits = phone.replace(/\D/g, '')
+  if (digits.length < 7) return null
+  let normalized = digits
+  if (normalized.startsWith('0')) {
+    normalized = `62${normalized.slice(1)}`
+  } else if (normalized.startsWith('8') && normalized.length >= 9 && normalized.length <= 13) {
+    normalized = `62${normalized}`
+  }
+  return `https://wa.me/${normalized}`
+}
+
+function formatSentAtWib(date: Date): string {
   try {
     const wib = new Intl.DateTimeFormat('en-GB', {
-      dateStyle: 'medium',
-      timeStyle: 'short',
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
       timeZone: 'Asia/Jakarta',
       hour12: false,
     }).format(date)
-    return `${wib} WIB (${date.toISOString()})`
+    return `${wib} WIB`
   } catch {
     return date.toISOString()
   }
@@ -44,7 +89,7 @@ function buildEmailSubject(topic: string, name: string, company: string): string
   return `[${topicLabel}] New Enquiry from ${name}${companySuffix}`
 }
 
-function buildPlainTextEmail(params: {
+type EmailTemplateParams = {
   topicLabel: string
   name: string
   email: string
@@ -52,103 +97,178 @@ function buildPlainTextEmail(params: {
   company: string
   subject: string
   message: string
-  sentAt: string
-}): string {
-  return [
-    'New Website Enquiry — PT Caturdaya Gema Industri',
+  sentAtWib: string
+  logoUrl: string | null
+  whatsappUrl: string | null
+  adminSubmissionsUrl: string | null
+}
+
+function buildPlainTextEmail(params: EmailTemplateParams): string {
+  const lines = [
+    `${COMPANY_NAME} — New Website Enquiry`,
     '================================================',
-    `Topic / Tab : ${params.topicLabel}`,
+    `Topic       : ${params.topicLabel}`,
     `Name        : ${params.name}`,
     `Email       : ${params.email}`,
     `Phone       : ${params.phone || '-'}`,
     `Company     : ${params.company || '-'}`,
     `Subject     : ${params.subject}`,
-    `Sent At     : ${params.sentAt}`,
     '',
     'Message:',
     params.message,
-  ].join('\n')
+    '',
+    '------------------------------------------------',
+    `Reply via Email : mailto:${params.email}`,
+  ]
+
+  if (params.whatsappUrl) {
+    lines.push(`Chat via WhatsApp : ${params.whatsappUrl}`)
+  }
+
+  lines.push(`Received At : ${params.sentAtWib}`)
+
+  if (params.adminSubmissionsUrl) {
+    lines.push(`View Archive in CMS : ${params.adminSubmissionsUrl}`)
+  }
+
+  return lines.join('\n')
 }
 
-function buildHtmlEmail(params: {
-  topicLabel: string
-  name: string
-  email: string
-  phone: string
-  company: string
-  subject: string
-  message: string
-  sentAt: string
-}): string {
+function buildHtmlEmail(params: EmailTemplateParams): string {
   const topic = escapeHtml(params.topicLabel)
   const name = escapeHtml(params.name)
   const email = escapeHtml(params.email)
-  const phone = escapeHtml(params.phone || '-')
+  const phoneDisplay = escapeHtml(params.phone || '-')
+  const telHref = params.phone ? escapeHtml(`tel:${params.phone.replace(/[^0-9+]/g, '')}`) : ''
   const company = escapeHtml(params.company || '-')
   const subject = escapeHtml(params.subject)
   const messageHtml = escapeHtml(params.message).replace(/\r?\n/g, '<br />')
-  const sentAt = escapeHtml(params.sentAt)
+  const sentAtWib = escapeHtml(params.sentAtWib)
+  const replyHref = escapeHtml(
+    `mailto:${params.email}?subject=${encodeURIComponent(`Re: ${params.subject}`)}`,
+  )
+  const whatsappHref = params.whatsappUrl ? escapeHtml(params.whatsappUrl) : null
+  const adminHref = params.adminSubmissionsUrl ? escapeHtml(params.adminSubmissionsUrl) : null
+
+  const brandBlock = params.logoUrl
+    ? `<table role="presentation" cellspacing="0" cellpadding="0" style="margin-bottom:16px;">
+        <tr>
+          <td style="background-color:#ffffff;padding:6px 12px;border-radius:2px;">
+            <img src="${escapeHtml(params.logoUrl)}" alt="${escapeHtml(COMPANY_NAME)}" height="28" style="display:block;height:28px;width:auto;border:0;" />
+          </td>
+        </tr>
+        <tr>
+          <td style="padding-top:8px;font-size:12px;font-weight:600;letter-spacing:0.04em;color:#e2e8f0;">
+            ${escapeHtml(COMPANY_NAME)}
+          </td>
+        </tr>
+      </table>`
+    : `<div style="margin-bottom:16px;">
+        <p style="margin:0;font-size:15px;font-weight:700;letter-spacing:0.01em;color:#ffffff;">
+          ${escapeHtml(COMPANY_NAME)}
+        </p>
+        <p style="margin:2px 0 0;font-size:11px;letter-spacing:0.06em;color:#94a3b8;">
+          ${escapeHtml(COMPANY_TAGLINE)}
+        </p>
+      </div>`
+
+  const phoneCell = params.phone
+    ? `<a href="${telHref}" style="color:#0f172a;text-decoration:none;">${phoneDisplay}</a>`
+    : `<span style="color:#94a3b8;">-</span>`
+
+  const whatsappButton = whatsappHref
+    ? `<td style="padding-left:10px;">
+        <a href="${whatsappHref}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:11px 18px;background-color:#15803d;color:#ffffff;font-size:13px;font-weight:600;text-decoration:none;border-radius:2px;">
+          Chat via WhatsApp
+        </a>
+      </td>`
+    : ''
+
+  const adminFooterLink = adminHref
+    ? `<td align="right" style="vertical-align:middle;">
+        <a href="${adminHref}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:7px 12px;border:1px solid #cbd5e1;background-color:#ffffff;color:#1e293b;font-size:12px;font-weight:600;text-decoration:none;border-radius:2px;">
+          Open in Payload CMS &rarr;
+        </a>
+      </td>`
+    : ''
 
   return `<!doctype html>
 <html lang="en">
-  <body style="margin:0;padding:24px;background-color:#f4f5f7;font-family:Inter,Arial,Helvetica,sans-serif;color:#111827;line-height:1.6;">
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:640px;margin:0 auto;background-color:#ffffff;border:1px solid #e5e7eb;">
+  <body style="margin:0;padding:24px 12px;background-color:#f1f5f9;font-family:Inter,Arial,Helvetica,sans-serif;color:#0f172a;line-height:1.6;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:640px;margin:0 auto;background-color:#ffffff;border:1px solid #e2e8f0;">
       <tr>
-        <td style="background-color:#0f172a;padding:20px 28px;border-bottom:3px solid #1d4ed8;">
-          <p style="margin:0;font-size:11px;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;color:#93c5fd;">
+        <td style="background-color:#0f172a;padding:24px 28px 22px;border-bottom:3px solid #1d4ed8;">
+          ${brandBlock}
+          <span style="display:inline-block;padding:4px 10px;background-color:#1d4ed8;color:#ffffff;font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;border-radius:2px;">
             ${topic}
-          </p>
-          <h1 style="margin:8px 0 0;font-size:20px;font-weight:600;color:#f8fafc;">
+          </span>
+          <h1 style="margin:12px 0 0;font-size:22px;font-weight:600;letter-spacing:-0.01em;color:#f8fafc;">
             New Website Enquiry
           </h1>
         </td>
       </tr>
+
       <tr>
-        <td style="padding:24px 28px;">
+        <td style="padding:26px 28px 24px;">
           <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;font-size:14px;">
             <tr>
-              <td style="padding:8px 0;width:130px;color:#6b7280;font-weight:600;vertical-align:top;border-bottom:1px solid #f1f5f9;">Topic / Tab</td>
-              <td style="padding:8px 0;color:#111827;border-bottom:1px solid #f1f5f9;">${topic}</td>
+              <td style="padding:10px 12px 10px 0;width:120px;color:#64748b;font-weight:600;vertical-align:top;border-bottom:1px solid #e2e8f0;">Topic</td>
+              <td style="padding:10px 0;color:#0f172a;font-weight:600;border-bottom:1px solid #e2e8f0;">${topic}</td>
             </tr>
             <tr>
-              <td style="padding:8px 0;color:#6b7280;font-weight:600;vertical-align:top;border-bottom:1px solid #f1f5f9;">Name</td>
-              <td style="padding:8px 0;color:#111827;border-bottom:1px solid #f1f5f9;">${name}</td>
+              <td style="padding:10px 12px 10px 0;color:#64748b;font-weight:600;vertical-align:top;border-bottom:1px solid #e2e8f0;">Name</td>
+              <td style="padding:10px 0;color:#0f172a;border-bottom:1px solid #e2e8f0;">${name}</td>
             </tr>
             <tr>
-              <td style="padding:8px 0;color:#6b7280;font-weight:600;vertical-align:top;border-bottom:1px solid #f1f5f9;">Email</td>
-              <td style="padding:8px 0;color:#111827;border-bottom:1px solid #f1f5f9;">
+              <td style="padding:10px 12px 10px 0;color:#64748b;font-weight:600;vertical-align:top;border-bottom:1px solid #e2e8f0;">Email</td>
+              <td style="padding:10px 0;color:#0f172a;border-bottom:1px solid #e2e8f0;">
                 <a href="mailto:${email}" style="color:#1d4ed8;text-decoration:none;">${email}</a>
               </td>
             </tr>
             <tr>
-              <td style="padding:8px 0;color:#6b7280;font-weight:600;vertical-align:top;border-bottom:1px solid #f1f5f9;">Phone</td>
-              <td style="padding:8px 0;color:#111827;border-bottom:1px solid #f1f5f9;">${phone}</td>
+              <td style="padding:10px 12px 10px 0;color:#64748b;font-weight:600;vertical-align:top;border-bottom:1px solid #e2e8f0;">Phone</td>
+              <td style="padding:10px 0;color:#0f172a;border-bottom:1px solid #e2e8f0;">${phoneCell}</td>
             </tr>
             <tr>
-              <td style="padding:8px 0;color:#6b7280;font-weight:600;vertical-align:top;border-bottom:1px solid #f1f5f9;">Company</td>
-              <td style="padding:8px 0;color:#111827;border-bottom:1px solid #f1f5f9;">${company}</td>
+              <td style="padding:10px 12px 10px 0;color:#64748b;font-weight:600;vertical-align:top;border-bottom:1px solid #e2e8f0;">Company</td>
+              <td style="padding:10px 0;color:#0f172a;border-bottom:1px solid #e2e8f0;">${company}</td>
             </tr>
             <tr>
-              <td style="padding:8px 0;color:#6b7280;font-weight:600;vertical-align:top;border-bottom:1px solid #f1f5f9;">Subject</td>
-              <td style="padding:8px 0;color:#111827;border-bottom:1px solid #f1f5f9;">${subject}</td>
-            </tr>
-            <tr>
-              <td style="padding:8px 0;color:#6b7280;font-weight:600;vertical-align:top;">Sent At</td>
-              <td style="padding:8px 0;color:#4b5563;">${sentAt}</td>
+              <td style="padding:10px 12px 10px 0;color:#64748b;font-weight:600;vertical-align:top;">Subject</td>
+              <td style="padding:10px 0;color:#0f172a;font-weight:600;">${subject}</td>
             </tr>
           </table>
 
-          <div style="margin-top:20px;padding:16px 18px;background-color:#f8fafc;border:1px solid #e2e8f0;border-left:3px solid #1d4ed8;">
-            <p style="margin:0 0 8px;font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#475569;">
+          <div style="margin-top:22px;padding:18px 20px;background-color:#f8fafc;border:1px solid #e2e8f0;border-left:3px solid #1d4ed8;">
+            <p style="margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#475569;">
               Message
             </p>
-            <p style="margin:0;font-size:14px;color:#111827;white-space:pre-wrap;">${messageHtml}</p>
+            <p style="margin:0;font-size:14px;color:#0f172a;white-space:pre-wrap;">${messageHtml}</p>
           </div>
+
+          <table role="presentation" cellspacing="0" cellpadding="0" style="margin-top:24px;">
+            <tr>
+              <td>
+                <a href="${replyHref}" style="display:inline-block;padding:11px 18px;background-color:#1d4ed8;color:#ffffff;font-size:13px;font-weight:600;text-decoration:none;border-radius:2px;">
+                  Reply via Email
+                </a>
+              </td>
+              ${whatsappButton}
+            </tr>
+          </table>
         </td>
       </tr>
+
       <tr>
-        <td style="padding:14px 28px;background-color:#f8fafc;border-top:1px solid #e5e7eb;font-size:12px;color:#64748b;">
-          Reply directly to this email to respond to ${name} (${email}).
+        <td style="padding:16px 28px;background-color:#f8fafc;border-top:1px solid #e2e8f0;">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+            <tr>
+              <td style="font-size:12px;color:#64748b;vertical-align:middle;">
+                Received: <strong style="color:#334155;">${sentAtWib}</strong>
+              </td>
+              ${adminFooterLink}
+            </tr>
+          </table>
         </td>
       </tr>
     </table>
@@ -218,9 +338,14 @@ export async function sendContactMessage(input: ContactFormInput): Promise<{ ok:
 
   const fromEmail = process.env.RESEND_FROM_EMAIL?.trim() || DEFAULT_FROM_EMAIL
   const topicLabel = row.topic || 'General'
-  const sentAt = formatSentAt(new Date())
+  const sentAtWib = formatSentAtWib(new Date())
+  const serverBaseUrl = normalizeServerBaseUrl(process.env.NEXT_PUBLIC_SERVER_URL)
+  const logoUrl = getPublicHttpsLogoUrl(serverBaseUrl)
+  const adminSubmissionsUrl = serverBaseUrl ? `${serverBaseUrl}${ADMIN_SUBMISSIONS_PATH}` : null
+  const whatsappUrl = phone ? buildWhatsAppUrl(phone) : null
   const emailSubject = buildEmailSubject(topicLabel, row.name, row.company)
-  const emailPayload = {
+
+  const emailPayload: EmailTemplateParams = {
     topicLabel,
     name: row.name,
     email: row.email,
@@ -228,7 +353,10 @@ export async function sendContactMessage(input: ContactFormInput): Promise<{ ok:
     company: row.company,
     subject: row.subject,
     message: row.message,
-    sentAt,
+    sentAtWib,
+    logoUrl,
+    whatsappUrl,
+    adminSubmissionsUrl,
   }
 
   try {
